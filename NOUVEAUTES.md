@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.5.0
+
+- **Un rdv peut durer toute la journée.** Un interrupteur remplace les heures de début et de fin. Tu peux aussi l'écrire : « Formation demain toute la journée ».
+- Dans la semaine sur PC, les rdv sans heure se lisent mieux.
+
 ## 1.4.0
 
 - **Deux confirmations avant de supprimer**, et une corbeille dans les réglages. Ce que tu supprimes y reste 30 jours.

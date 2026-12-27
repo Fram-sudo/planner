@@ -237,12 +237,14 @@ dialog #toast{position:sticky;left:auto;bottom:0;transform:none;margin:14px auto
 /* PC : la colonne de gauche ne bouge jamais */
 @media(min-width:1000px){#app{padding-bottom:0}#app>div{padding-bottom:40px}aside{overscroll-behavior:contain;scrollbar-width:none}aside::-webkit-scrollbar{display:none}}
 @media(min-width:1000px) and (max-height:860px){aside{gap:10px;padding-block:16px}aside>.dim{display:none}#side button,#reg2{min-height:40px}#mm button,aside .g7 i{height:20px}}
+.jo{justify-content:space-between;padding:2px 4px 2px 18px;min-height:46px;border-radius:999px;background:#0000002e;order:0}.jo[hidden],#lH[hidden]{display:none}
+.tg .chip:not(.task){background:linear-gradient(color-mix(in srgb,var(--c) 52%,#1a1114),color-mix(in srgb,var(--c) 38%,#1a1114));color:#fff;box-shadow:inset 3px 0 var(--c),inset 0 1px #ffffff2e;padding-left:12px}
 </style>
 <dialog id="dI" aria-labelledby="hI"><form id="fI"><h2 id="hI" tabindex="-1" autofocus>Ajouter</h2>
 <label>Quoi<input id="iT" required maxlength="160" autocomplete="off" placeholder="Dentiste mardi 14h30"></label><p id="iP" class="sm dim">Écris comme tu parles, je remplis le jour et l'heure.</p>
 <div class="r2"><label>Type<select id="iK"><option value="task">Tâche</option><option value="event">Rdv</option></select></label><label>Domaine<select id="iC"></select></label></div>
 <div class="r2"><label>Date<input id="iD" type="date" max="2099-12-31"></label><label>Lieu<input id="iL" maxlength="120" autocomplete="off"></label></div>
-<div class="r2"><label>De<input id="iH" type="time"></label><label>À<input id="iF" type="time"></label></div>
+<label class="cb jo" id="lJ" hidden>Toute la journée<input id="iJ" class="tg2" type="checkbox"></label><div class="r2" id="lH"><label>De<input id="iH" type="time"></label><label>À<input id="iF" type="time"></label></div>
 <details id="iX"><summary>Répétition, durée, rappel, note</summary><div>
 <div class="r2"><label>Jusqu'au<input id="iE" type="date" max="2099-12-31"></label><label>Se répète<select id="iR"><option value="">Non</option><option value="week">Chaque semaine</option><option value="week2">Une semaine sur deux</option><option value="month">Chaque mois</option><option value="year">Chaque année</option></select></label></div>
 <label id="lU">Fin de la répétition<input id="iU" type="date" max="2099-12-31"></label>
