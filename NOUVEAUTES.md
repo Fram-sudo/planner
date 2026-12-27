@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.7.2
+
+- **Un point par évènement sous la date**, à la couleur de son domaine, dans la vue Année et le petit calendrier. Plus il y en a, plus ils sont petits : tu les vois tous et la case garde sa taille.
+- Les jours où tu as fait quelque chose ont maintenant une petite fleur, pour ne pas les confondre avec un évènement.
+
 ## 1.7.1
 
 - Plusieurs évènements le même jour : la pastille de la vue Année prend une couleur par domaine, trois au plus. Pareil pour les points du petit calendrier.
