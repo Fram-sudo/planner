@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.7.1
+
+- Plusieurs évènements le même jour : la pastille de la vue Année prend une couleur par domaine, trois au plus. Pareil pour les points du petit calendrier.
+- Un clic ne se perd plus quand la page se redessine au même moment, par exemple pendant une synchro.
+- Si une page n'arrive pas à s'afficher, elle dit pourquoi au lieu de ne rien faire.
+
 ## 1.7.0
 
 - **Notifications sur Android.** Un résumé le matin des jours où tu as quelque chose, à l'heure que tu veux, et un rappel avant l'heure si tu en choisis un. Ça marche même quand le planner est fermé. À activer dans Réglages > Notifications.

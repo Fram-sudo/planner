@@ -121,13 +121,20 @@ try:
             g.wait_for_timeout(300); return txt
         txt = importe(d, '/tmp/planner-b.json', 'fusionne'); ok('fusion d\'un fichier', d.locator('.it:has-text("troisième")').count() == 1 and d.locator('.it:has-text("entre temps")').count() == 1 and d.locator('.it:has-text("onglet 2") .ck').get_attribute('aria-pressed') == 'true', txt.split('\n')[0])
         txt = importe(d, '/tmp/planner-b.json', None); ok('deux fois le même : rien', 'déjà ici' in txt); synchro(d, m); ok('arrivé sur le tel', m.locator('.it:has-text("troisième")').count() == 1)
-        importe(d, '/tmp/planner-a.json', 'reprend'); d.wait_for_timeout(300); ok('revenir à un fichier', d.locator('.it:has-text("troisième")').count() == 0 and d.locator('.it:has-text("onglet 2") .ck').get_attribute('aria-pressed') == 'false'); d.click('#undo'); d.wait_for_timeout(600); ok('annuler', d.locator('.it:has-text("troisième")').count() == 1)
+        importe(d, '/tmp/planner-a.json', 'reprend'); d.wait_for_timeout(300); ok('revenir à un fichier', d.locator('.it:has-text("troisième")').count() == 0 and d.locator('.it:has-text("onglet 2") .ck').get_attribute('aria-pressed') == 'false'); d.click('#undo'); d.locator('.it:has-text("troisième")').first.wait_for(timeout=15000); ok('annuler', d.locator('.it:has-text("troisième")').count() == 1)
         # ancienne sauvegarde, celle de la première version
         json.dump({'app': 'planner-2027', 'v': 1, 'le': '2026-12-27T10:00:00Z', 'docs': {f'items/z{i}': dict(title=f'Tâche {i}', date='2027-02-%02d' % (i % 28 + 1), time='', kind='task', cat='perso', end='', fin='', rep='', until='', note='', lieu='', al='') for i in range(400)}}, open('/tmp/planner-v1.json', 'w'))
         importe(d, '/tmp/planner-v1.json', 'fusionne'); synchro(d, m); n = m.evaluate("new Promise(r=>{const q=indexedDB.open('planner-appli');q.onsuccess=()=>{const g=q.result.transaction('docs').objectStore('docs').count();g.onsuccess=()=>r(g.result)}})"); ok('400 tâches de l\'ancien format sur le tel', n > 400, str(n))
         # session expirée, puis arrêt
         urllib.request.urlopen(FM + '/expire'); d.evaluate('APPLI.sync()'); d.wait_for_function("APPLI.etat().e==='refus'", timeout=30000); d.wait_for_timeout(300); ok('session expirée signalée', 'reconnecter' in d.inner_text('#syn'), d.inner_text('#syn'))
         m.click('#reg'); m.wait_for_timeout(200); page(m, 'sync'); m.click('[data-x=delie]'); oui(m); m.wait_for_timeout(800); ok('synchro arrêtée, données gardées', 'Sur cet appareil' in m.inner_text('#se')); m.screenshot(path=S / 'reglages-tel.png')
+        # vue Année : chaque mois s'ouvre, même si la page se redessine pendant le clic
+        annee = lambda: (va(d, 'annee'), d.click('#next'), d.wait_for_timeout(350)); ouverts = 0
+        for k in range(12):
+            annee(); c = d.locator('.year .mini').nth(k); c.scroll_into_view_if_needed(); z = c.bounding_box(); d.mouse.move(z['x'] + z['width'] / 2, z['y'] + z['height'] / 2); d.mouse.down()
+            if k % 2: d.evaluate("k=>APPLI.lot([['planner/2027/items/essai',{title:'E'+k,date:'2027-04-0'+(k%9+1),time:'',kind:'event',cat:'perso',end:'',fin:'',until:'',note:'',lieu:'',al:'',rep:''}]])", k); d.wait_for_timeout(120)
+            d.mouse.up(); d.wait_for_timeout(200); ouverts += d.locator('.mon').count()
+        ok('les douze mois s\'ouvrent', ouverts == 12, str(ouverts))
         # anglais
         m.evaluate("localStorage.setItem('planner27lang','en')"); en, e = app(390, 844); e.add_init_script("localStorage.setItem('planner27lang','en')"); e.goto(U); e.wait_for_selector('#porte'); ok('anglais', 'Start a planner' in e.inner_text('#porte')); e.click('#bC'); e.wait_for_selector('#q'); e.click('#reg'); e.wait_for_timeout(300); print(e.inner_text('#rm')[:400]); e.screenshot(path=S / 'en.png')
         b.close()
