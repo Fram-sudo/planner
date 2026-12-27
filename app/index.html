@@ -172,10 +172,9 @@ body::after{background:linear-gradient(#0b080a00,#0b080ad9 70%)!important}
 #reg svg{width:22px;height:22px}#reg2{display:none}
 @media(min-width:1000px){#reg{display:none}#reg2{display:flex;align-items:center;gap:12px;text-align:left;color:var(--dim)}#reg2:hover{color:var(--ink)}}
 @media(max-width:999px){header{gap:5px}#top:not(.scene) .ic{width:40px;min-height:40px;height:40px}#top:not(.scene) h1{flex-basis:140px}}
-/* l'accueil : une colonne, puis deux, puis trois sur un grand écran */
-.jr{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
-@media(min-width:760px){.jr{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}.jr>.stk:first-child{grid-row:1/3}}
-@media(min-width:1500px){#app{max-width:none;grid-template-columns:300px minmax(0,1fr);padding-right:18px}aside{margin-left:18px}.jr{grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:none;gap:18px}.jr>.stk:first-child{grid-row:auto}.jr .stk{gap:18px}#top.scene{min-height:clamp(440px,48vh,820px)}.year{grid-template-columns:repeat(6,minmax(0,1fr))}.nt.w{grid-template-columns:400px minmax(0,1fr)}.mon button{min-height:132px}}
+/* l'accueil : une, deux ou trois colonnes, choisies par planner.js */
+.jr{display:grid;gap:14px;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start}.orgb{text-align:center;margin:20px 0 4px}
+@media(min-width:1500px){#app{max-width:none;grid-template-columns:300px minmax(0,1fr);padding-right:18px}aside{margin-left:18px}.jr,.jr .stk{gap:18px}#top.scene{min-height:clamp(440px,48vh,820px)}.year{grid-template-columns:repeat(6,minmax(0,1fr))}.nt.w{grid-template-columns:400px minmax(0,1fr)}.mon button{min-height:132px}}
 @media(min-width:2100px){#app{grid-template-columns:330px minmax(0,1fr)}.card{padding:22px}}
 /* la semaine : une barre, un rond sur le jour choisi. Sur PC, la ligne d'ajout se met à côté pour ne rien étirer */
 .strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:12px 8px 9px;border-radius:30px;background:linear-gradient(165deg,#ffffff17,#ffffff0a 38%,#ffffff08);box-shadow:inset 0 1px 0 #ffffff2e,inset 0 0 0 1px #ffffff12,0 18px 34px -22px #000;touch-action:pan-y}
@@ -184,16 +183,24 @@ body::after{background:linear-gradient(#0b080a00,#0b080ad9 70%)!important}
 .strip i,.strip i[style]{width:6px;height:6px;box-shadow:none}.strip [aria-current] i{background:var(--c,transparent)}
 @media(max-width:999px){.strip .ar{display:none}}
 @media(min-width:1000px){.sq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr auto auto 1fr;column-gap:14px;margin-bottom:16px}.strip{grid-row:1/5;margin:0;grid-template-columns:34px repeat(7,minmax(0,1fr)) 34px;padding-inline:6px}.strip .ar{min-height:0;padding:0}.sq .cap{grid-area:2/2}.sq .pv{grid-area:3/2;margin:0;padding-top:6px}.sq .pv:empty{display:none}}
-@media(min-width:1500px){.sq{grid-template-columns:1.15fr 1fr 1fr;column-gap:18px}.sq .cap{grid-area:2/2/3/4}.sq .pv{grid-area:3/2/4/4}}
+@media(min-width:1500px){.sq{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}.sq .cap{grid-area:2/2/3/4}.sq .pv{grid-area:3/2/4/4}}
+/* trois points, menus, organiser */
+.p3{flex:none;width:40px;padding:0;display:grid;place-items:center;color:#a8959b}.p3 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.p3:hover{color:var(--ink);background:#ffffff14}.it .p3{margin-right:-8px}
+.nr{position:relative}.nr>button:first-child{width:100%;padding-right:52px}.nl .nr .p3{position:absolute;right:8px;top:50%;translate:0 -50%;background:none;box-shadow:none;padding:0}
+#dM{width:min(400px,calc(100% - 20px))}#mb{display:grid;gap:4px}#mb button{display:flex;align-items:center;gap:14px;text-align:left;min-height:50px;padding:0 16px;background:#ffffff0d}#mb button:hover{background:#ffffff1c}#mb svg,.fl svg,.ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}#mb .dg{color:#ff8a98}#hM{overflow-wrap:anywhere}
+@media(max-width:699px){#dM{margin:auto auto 12px}}
+dialog #toast{position:sticky;left:auto;bottom:0;transform:none;margin:14px auto 0}#oT{margin:2px 0 14px;flex-wrap:nowrap;gap:6px}#oT button{flex:1 1 auto;padding-inline:8px;font-size:15px;text-align:center}#oB{display:grid;gap:2px;min-height:min(56vh,420px);align-content:start}#oB h3{margin:14px 0 4px}#oB>.dim{margin-bottom:8px}#oB .act{margin-top:14px}
+.ol{display:flex;align-items:center;gap:8px;min-height:56px;border-bottom:1px solid #ffffff12;color:var(--ink);font-size:16px}.ol>.t{flex:1;text-align:left;padding:6px 4px;line-height:1.3;border-radius:10px;overflow-wrap:anywhere}.ol small{display:block;color:var(--dim);font-size:13px}.ol.off>.t,.ol.off>.tu{opacity:.5}.fl{flex:none;width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:#ffffff0d}.fl:disabled{opacity:.25}
+.lb{font-size:14px;color:var(--dim)}#dc{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:8px}#di{display:grid;grid-template-columns:repeat(auto-fill,48px);gap:8px}.co{padding:0;width:44px;background:var(--c);box-shadow:inset 0 1px 0 #ffffff80}.co[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}.ico{padding:0;width:48px;min-height:48px;display:grid;place-items:center;background:#ffffff0d;color:var(--dim)}.ico[aria-pressed=true]{background:var(--c);color:#140c0e}
 </style>
 <dialog id="dI" aria-labelledby="hI"><form id="fI"><h2 id="hI">Ajouter</h2>
 <label>Quoi<input id="iT" required maxlength="160" autocomplete="off" placeholder="Dentiste mardi 14h30"></label><p id="iP" class="sm dim">Écris comme tu parles, je remplis le jour et l'heure.</p>
 <div class="r2"><label>Type<select id="iK"><option value="task">Tâche</option><option value="event">Rdv</option></select></label><label>Domaine<select id="iC"></select></label></div>
-<div class="r2"><label>Date<input id="iD" type="date" min="2026-12-01" max="2099-12-31"></label><label>Lieu<input id="iL" maxlength="120" autocomplete="off"></label></div>
+<div class="r2"><label>Date<input id="iD" type="date" max="2099-12-31"></label><label>Lieu<input id="iL" maxlength="120" autocomplete="off"></label></div>
 <div class="r2"><label>De<input id="iH" type="time"></label><label>À<input id="iF" type="time"></label></div>
 <details id="iX"><summary>Répétition, durée, rappel, note</summary><div>
-<div class="r2"><label>Jusqu'au (plusieurs jours)<input id="iE" type="date" min="2026-12-01" max="2099-12-31"></label><label>Se répète<select id="iR"><option value="">Non</option><option value="week">Chaque semaine</option><option value="week2">Une semaine sur deux</option><option value="month">Chaque mois</option></select></label></div>
-<label id="lU">Fin de la répétition<input id="iU" type="date" min="2026-12-01" max="2099-12-31"></label>
+<div class="r2"><label>Jusqu'au (plusieurs jours)<input id="iE" type="date" max="2099-12-31"></label><label>Se répète<select id="iR"><option value="">Non</option><option value="week">Chaque semaine</option><option value="week2">Une semaine sur deux</option><option value="month">Chaque mois</option><option value="year">Chaque année</option></select></label></div>
+<label id="lU">Fin de la répétition<input id="iU" type="date" max="2099-12-31"></label>
 <label>Rappel (dans l'agenda de ton tel, après export)<select id="iA"><option value="">Aucun</option><option value="10">10 min avant</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="1440">La veille</option></select></label>
 <label class="cb"><input id="iB" class="tg2" type="checkbox">Afficher un compte à rebours</label>
 <label>Note<textarea id="iN" maxlength="2000" style="min-height:70px"></textarea></label></div></details>
@@ -208,6 +215,9 @@ body::after{background:linear-gradient(#0b080a00,#0b080ad9 70%)!important}
 <label>Laquelle<input id="hT" required maxlength="60" autocomplete="off"></label>
 <div class="r2"><label>Domaine<select id="hC"></select></label><label>Fois par semaine<input id="hN" type="number" min="1" max="7" value="3" required></label></div>
 <div class="act"><button class="go">Enregistrer</button><button type="button" class="soft" data-x="close">Annuler</button><button type="button" class="soft" id="hDel">Supprimer</button></div></form></dialog>
+<dialog id="dM" aria-labelledby="hM"><div class="hd"><h2 id="hM"></h2><button class="soft" data-x="close">Fermer</button></div><div id="mb"></div></dialog>
+<dialog id="dO" aria-labelledby="hO"><div class="hd"><h2 id="hO">Organiser</h2><button class="soft" data-x="close">Fermer</button></div><div id="oT" class="chips"></div><div id="oB"></div></dialog>
+<dialog id="dD" aria-labelledby="hD"><form id="fD"><h2 id="hD">Domaine</h2><label>Nom<input id="dN" maxlength="30" required autocomplete="off"></label><div class="lb">Couleur</div><div id="dc"></div><div class="lb">Icône</div><div id="di"></div><div class="act"><button class="go">Enregistrer</button><button type="button" class="soft" data-x="close">Annuler</button><button type="button" class="soft" id="dDel">Supprimer</button></div></form></dialog>
 <dialog id="dS" aria-label="Chercher"><div class="hd"><input id="sQ" type="search" placeholder="Rdv, tâches, notes..." aria-label="Chercher"><button class="soft" data-x="close">Fermer</button></div><div id="sR"></div></dialog>
 <dialog id="dW" aria-labelledby="hW"><div class="hd"><h2 id="hW">Météo</h2><button class="soft" data-x="close">Fermer</button></div><div id="wd"></div></dialog>
 <dialog id="dA" aria-labelledby="hA"><div class="hd"><h2 id="hA">Réglages</h2><button class="soft" data-x="close">Fermer</button></div><div id="rg"></div></dialog>
