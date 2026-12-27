@@ -1,5 +1,16 @@
 # Nouveautés
 
+## 1.4.0
+
+- **Deux confirmations avant de supprimer**, et une corbeille dans les réglages. Ce que tu supprimes y reste 30 jours.
+- **De nouveaux menus**, avec un calendrier et une horloge : écris l'heure, glisse dessus ou utilise la molette.
+- **Tu changes ce qu'il y a dans les menus.** Ajoute un type « Examen », une répétition « toutes les 4 semaines » ou un rappel « 2 h avant », et supprime ceux qui ne te servent pas.
+- **La page Synchronisation est plus claire**, et tu peux ranger une copie dans iCloud Drive ou un autre nuage depuis ton téléphone.
+- Sur téléphone, les fenêtres montent du bas et se ferment en glissant. Le bouton Enregistrer reste sous le pouce, et les jours vides de la semaine prennent moins de place.
+- Sur PC, la colonne de gauche ne bouge plus quand tu descends dans la page.
+
+Mets tous tes appareils à jour : une version plus ancienne ne comprend pas les nouvelles répétitions.
+
 ## 1.3.0
 
 - **L'animation suit la vitesse de ton écran.** Elle était limitée à 30 images par seconde. Maintenant, c'est la carte graphique qui anime le décor. Si un appareil a du mal, le dessin devient un peu moins fin pour rester fluide.

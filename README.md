@@ -30,6 +30,8 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 - **Écris comme tu parles.** « Dentiste mardi 14h30 » et le rendez-vous se range tout seul au bon endroit.
 - **Semaine, mois, année.** Glisse un rendez-vous pour le déplacer.
 - **Des notes** avec des cases à cocher, du gras et des titres.
+- **Des menus à toi.** Types, domaines, répétitions, rappels : ajoute les tiens, enlève les autres.
+- **Rien ne part par erreur.** Il faut confirmer deux fois pour supprimer, et la corbeille garde tout 30 jours.
 - **Des habitudes et des objectifs**, avec un bilan à la fin de la semaine.
 - **Les jours fériés de ton pays.** Ils suivent ta ville, avec 207 pays et territoires au choix. Tu peux en prendre deux à la fois.
 - **Un accueil à ta façon.** Glisse les blocs où tu veux, cache ceux qui ne te servent pas, et range tes domaines et tes habitudes.
@@ -113,19 +115,19 @@ Au départ, tout reste sur ton appareil. Pour retrouver ton planner ailleurs, tu
 
 ### Avec MEGA, partout
 
-Dans **Réglages > Synchronisation > Relier MEGA**, entre ton compte. Fais pareil sur tes autres appareils et c'est fini. Quelques secondes après une modif, elle part. Les autres appareils la prennent dans la minute, ou dès que tu les ouvres.
+Dans **Réglages > Synchronisation > MEGA**, entre ton compte. Fais pareil sur tes autres appareils et c'est fini. Quelques secondes après une modif, elle part. Les autres appareils la prennent dans la minute, ou dès que tu les ouvres.
 
 Prends plutôt [un compte MEGA gratuit](https://mega.nz/register) juste pour ça. Ton mot de passe n'est pas gardé, mais la session reste sur l'appareil et elle donne accès à tout le compte.
 
 ### Avec un dossier, entre PC
 
-Si tu as déjà Google Drive, MEGAsync ou Syncthing sur ton PC, choisis un de leurs dossiers dans **Réglages > Synchronisation > Choisir un dossier**. Ça marche dans le logiciel Linux et Windows.
+Si tu as déjà Google Drive, MEGAsync ou Syncthing sur ton PC, choisis un de leurs dossiers dans **Réglages > Synchronisation > Un dossier de ce PC**. Ça marche dans le logiciel Linux et Windows.
 
 Avec MEGAsync, prends le dossier `Planner` à la racine de ton compte : tes téléphones reliés à MEGA lisent le même.
 
 ### Avec un fichier, à la main
 
-**Réglages > Sauvegarde > Exporter** met tout ton planner dans un fichier. Ouvre-le sur l'autre appareil avec **Importer**. Il est fusionné avec ce qu'il y a déjà, il n'écrase rien.
+**Réglages > Sauvegarde > Exporter** met tout ton planner dans un fichier. Ouvre-le sur l'autre appareil avec **Importer**. Il est fusionné avec ce qu'il y a déjà, il n'écrase rien. Sur iPhone, **Synchronisation > iCloud Drive** le range directement dans tes fichiers.
 
 ### Et si je modifie la même chose sur deux appareils ?
 

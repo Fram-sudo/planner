@@ -30,6 +30,8 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 - **Write the way you talk.** The quick-add line understands French phrases such as "Dentiste mardi 14h30".
 - **Week, month, year.** Drag an event to move it.
 - **Notes** with checkboxes, bold and headings.
+- **Your own menus.** Types, areas, repeats, reminders: add yours, remove the others.
+- **Nothing goes by mistake.** Deleting takes two confirmations, and the bin keeps everything for 30 days.
 - **Habits and goals**, with a review at the end of the week.
 - **Your country's public holidays.** They follow your city, with 207 countries and territories to pick from. You can use two at once.
 - **A home page your way.** Drag the blocks around, hide the ones you don't need, and arrange your areas and habits.
@@ -57,8 +59,8 @@ In the desktop and Android apps: **Settings > About > Check for updates**, then 
 
 Everything stays on your device until you decide otherwise.
 
-- **With MEGA, everywhere.** Settings > Sync > Link MEGA, on each device. A free account used only for this is best: your password isn't kept, but the session stays on the device and can reach the whole account.
-- **With a folder, between computers.** Settings > Sync > Choose a folder, inside Google Drive, MEGAsync or Syncthing. Linux and Windows app only. With MEGAsync, pick the `Planner` folder at the root of your account and your phones will share it.
+- **With MEGA, everywhere.** Settings > Sync > MEGA, on each device. A free account used only for this is best: your password isn't kept, but the session stays on the device and can reach the whole account.
+- **With a folder, between computers.** Settings > Sync > A folder on this computer, inside Google Drive, MEGAsync or Syncthing. Linux and Windows app only. With MEGAsync, pick the `Planner` folder at the root of your account and your phones will share it.
 - **With a file, by hand.** Settings > Backup > Export, then Import on the other device. The file is merged, nothing gets overwritten.
 
 Changed the same thing on two devices? Both changes are kept. If it is exactly the same field, the latest one wins.
