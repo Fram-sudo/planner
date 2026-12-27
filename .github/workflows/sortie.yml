@@ -17,8 +17,18 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libarchive-tools xvfb
       - run: npm ci && npm run linux
         working-directory: pc
+      - name: Vérifie l'icône dans les paquets
+        run: |
+          for f in pc/sortie/Planner-linux.pkg.tar.xz pc/sortie/Planner-linux.deb; do
+            rm -rf p && mkdir p
+            case $f in *.deb) dpkg-deb -x $f p;; *) bsdtar -xf $f -C p;; esac
+            cat p/usr/share/applications/framana-planner.desktop
+            grep -qx 'Icon=framana-planner' p/usr/share/applications/framana-planner.desktop
+            grep -qx 'StartupWMClass=framana-planner' p/usr/share/applications/framana-planner.desktop
+            test -s p/usr/share/icons/hicolor/48x48/apps/framana-planner.png
+          done
       - name: Ouvre le logiciel pour de vrai
-        run: PHOTO=$PWD/linux.png xvfb-run -a -s "-screen 0 1400x900x24" pc/sortie/linux-unpacked/planner --no-sandbox --essai
+        run: PHOTO=$PWD/linux.png xvfb-run -a -s "-screen 0 1400x900x24" pc/sortie/linux-unpacked/framana-planner --no-sandbox --essai
       - uses: actions/upload-artifact@v7
         with: { name: linux, path: 'pc/sortie/Planner-linux.*', if-no-files-found: error }
       - uses: actions/upload-artifact@v7

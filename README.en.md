@@ -38,7 +38,7 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 
 | Your device | What you need |
 |:--|:--|
-| CachyOS, Arch | [Planner-linux.pacman](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pacman), then `sudo pacman -U Planner-linux.pacman` |
+| CachyOS, Arch | [Planner-linux.pkg.tar.xz](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pkg.tar.xz), then `sudo pacman -U Planner-linux.pkg.tar.xz` |
 | Debian, Ubuntu, Mint | [Planner-linux.deb](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.deb), then `sudo apt install ./Planner-linux.deb` |
 | Other Linux | [Planner-linux.AppImage](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.AppImage), then `chmod +x` and run it |
 | Windows 10 and 11 | [Planner-windows.exe](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-windows.exe). It isn't signed, so Windows warns you: **More info**, then **Run anyway** |

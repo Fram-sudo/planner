@@ -1,5 +1,5 @@
 // Garde l'appli sur l'appareil. La version est calculée par outils/version.mjs.
-const VERSION = '6f53f79a4436', FICHIERS = ['./', 'version.js', 'moteur.js', 'nuages.js', 'mega.js', 'planner.js', 'synchro.js', 'art.js', 'scene.js', 'manifest.webmanifest', 'rubik-400.woff2', 'rubik-500.woff2', 'rubik-700.woff2', 'icone-192.png', 'icone-512.png'];
+const VERSION = 'bd43fde046f7', FICHIERS = ['./', 'version.js', 'moteur.js', 'nuages.js', 'mega.js', 'planner.js', 'synchro.js', 'art.js', 'scene.js', 'manifest.webmanifest', 'rubik-400.woff2', 'rubik-500.woff2', 'rubik-700.woff2', 'icone-192.png', 'icone-512.png', 'icone-ios.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open('planner-' + VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('planner-') && k !== 'planner-' + VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -1,7 +1,7 @@
 {
   "name": "planner",
   "productName": "Planner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Un planner personnel qui fait pousser un cerisier. Il marche sans internet.",
   "author": "Framana <262650571+Fram-sudo@users.noreply.github.com>",
@@ -13,14 +13,66 @@
     "linux": "electron-builder --linux --publish never",
     "windows": "electron-builder --win --publish never"
   },
-  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
   "build": {
     "appId": "io.github.fram_sudo.planner",
-    "files": ["main.js", "preload.js", "dossier.js", "package.json"],
-    "extraResources": [{ "from": "../app", "to": "appli" }],
-    "directories": { "output": "sortie", "buildResources": "icones" },
-    "linux": { "target": ["AppImage", "deb", "pacman"], "icon": "icones/icone.png", "category": "Office", "executableName": "planner", "artifactName": "Planner-linux.${ext}", "synopsis": "Un planner qui fait pousser un cerisier", "maintainer": "Framana <262650571+Fram-sudo@users.noreply.github.com>" },
-    "win": { "target": ["nsis"], "icon": "icones/icone.png", "artifactName": "Planner-windows.${ext}" },
-    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "Planner" }
-  }
+    "files": [
+      "main.js",
+      "preload.js",
+      "dossier.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../app",
+        "to": "appli"
+      },
+      {
+        "from": "icones/icone.png",
+        "to": "icone.png"
+      }
+    ],
+    "directories": {
+      "output": "sortie",
+      "buildResources": "icones"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "pacman"
+      ],
+      "icon": "icones/linux",
+      "category": "Office",
+      "executableName": "framana-planner",
+      "artifactName": "Planner-linux.${ext}",
+      "synopsis": "Un planner qui fait pousser un cerisier",
+      "maintainer": "Framana <262650571+Fram-sudo@users.noreply.github.com>",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icones/icone.png",
+      "artifactName": "Planner-windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Planner"
+    },
+    "deb": {
+      "packageName": "framana-planner"
+    },
+    "pacman": {
+      "packageName": "framana-planner",
+      "artifactName": "Planner-linux.pkg.tar.xz",
+      "compression": "xz"
+    }
+  },
+  "desktopName": "framana-planner.desktop"
 }

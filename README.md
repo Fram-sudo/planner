@@ -40,7 +40,7 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 
 | Ton appareil | Ce qu'il te faut |
 |:--|:--|
-| CachyOS, Arch | [Planner-linux.pacman](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pacman) |
+| CachyOS, Arch | [Planner-linux.pkg.tar.xz](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pkg.tar.xz) |
 | Debian, Ubuntu, Mint | [Planner-linux.deb](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.deb) |
 | Les autres Linux | [Planner-linux.AppImage](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.AppImage) |
 | Windows 10 et 11 | [Planner-windows.exe](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-windows.exe) |
@@ -51,11 +51,13 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 <summary><b>CachyOS, Arch</b></summary>
 
 ```bash
-curl -LO https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pacman
-sudo pacman -U Planner-linux.pacman
+curl -LO https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pkg.tar.xz
+sudo pacman -U Planner-linux.pkg.tar.xz
 ```
 
-Pour mettre à jour, relance les deux commandes. Pour désinstaller : `sudo pacman -R planner`.
+Pour mettre à jour, relance les deux commandes. Pour désinstaller : `sudo pacman -R framana-planner`.
+
+Sans terminal : dans Octopi, installe le fichier comme paquet local. Sinon prends l'AppImage, elle se lance d'un double-clic.
 </details>
 
 <details>

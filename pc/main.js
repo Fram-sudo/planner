@@ -28,7 +28,7 @@ function ouvre() {
   });
   session.defaultSession.setPermissionRequestHandler((_, p, ok) => ok(p === 'persistent-storage' || p === 'clipboard-sanitized-write'));
   Menu.setApplicationMenu(process.platform === 'darwin' ? undefined : null);
-  fen = new BrowserWindow({ width: 1320, height: 860, ...R.taille, minWidth: 380, minHeight: 560, title: 'Planner', backgroundColor: '#0b080a', show: false, icon: app.isPackaged ? undefined : path.join(__dirname, 'icones/icone.png'),
+  fen = new BrowserWindow({ width: 1320, height: 860, ...R.taille, minWidth: 380, minHeight: 560, title: 'Planner', backgroundColor: '#0b080a', show: false, icon: app.isPackaged ? path.join(process.resourcesPath, 'icone.png') : path.join(__dirname, 'icones/icone.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: true, additionalArguments: ['--appareil=' + encodeURIComponent(os.hostname())] } });
   if (R.grand) fen.maximize(); fen.once('ready-to-show', () => fen.show());
   fen.on('close', () => { R.grand = fen.isMaximized(); R.taille = fen.getNormalBounds(); garde(); });
