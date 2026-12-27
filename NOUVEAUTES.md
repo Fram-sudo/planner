@@ -2,6 +2,8 @@
 
 ## 1.1.1
 
+- Sur PC, le planner prend toute la largeur de l'écran, avec trois colonnes quand il y a la place.
+- La semaine tient dans une barre, avec un rond sur le jour choisi. Sur téléphone, glisse le doigt dessus pour changer de semaine.
 - La météo prend la bonne ville. « Pau » donnait celle de Paulista, au Brésil. Les réglages affichent maintenant le pays, et tu peux écrire « Pau, Espagne » pour préciser.
 
 ## 1.1.0

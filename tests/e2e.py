@@ -71,6 +71,13 @@ try:
         # la même note modifiée des deux côtés, hors ligne tous les deux
         pc.set_offline(True); mo.set_offline(True); note(d, 'Japon', 'Japon en avril'); note(m, 'Budget', 'Budget 2000'); pc.set_offline(False); mo.set_offline(False); d.wait_for_timeout(800); m.wait_for_timeout(800); synchro(d, m); d.wait_for_timeout(400); m.wait_for_timeout(400)
         ok('note fusionnée partout', d.inner_text('.rd') == m.inner_text('.rd') and 'avril' in d.inner_text('.rd') and '2000' in d.inner_text('.rd'), repr(d.inner_text('.rd')))
+        # glisser le doigt sur la semaine
+        va(m, 'jour'); s = m.context.new_cdp_session(m); b0 = m.locator('.strip').bounding_box(); avant = m.inner_text('.strip'); X, Y = b0['x'], b0['y'] + b0['height'] / 2
+        def glisse(a, z):
+            s.send('Input.dispatchTouchEvent', dict(type='touchStart', touchPoints=[dict(x=X + a, y=Y)]))
+            for i in range(1, 7): s.send('Input.dispatchTouchEvent', dict(type='touchMove', touchPoints=[dict(x=X + a + (z - a) * i / 6, y=Y)]))
+            s.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[])); m.wait_for_timeout(300)
+        glisse(300, 80); apres = m.inner_text('.strip'); glisse(80, 300); ok('glisser change de semaine', avant != apres and m.inner_text('.strip') == avant); m.locator('.strip button:not(.ar) >> nth=2').tap(); m.wait_for_timeout(200); ok('toucher un jour', m.locator('.strip button:not(.ar) >> nth=2').get_attribute('aria-current') == 'date'); va(m, 'jour')
         # suppression, deuxième onglet
         va(d, 'jour'); d.click('.it:has-text("Courses") .t'); d.click('#iDel'); d.wait_for_timeout(300); synchro(d, m); va(m, 'jour'); ok('supprimé partout', m.locator('.it:has-text("Courses")').count() == 0)
         d2 = pc.new_page(); d2.goto(U); d2.wait_for_selector('#info', state='hidden'); d2.fill('#q', 'Depuis onglet 2'); d2.press('#q', 'Enter'); d2.wait_for_timeout(600); ok('deux onglets', d.locator('.it:has-text("onglet 2")').count() == 1); d2.close(); d.bring_to_front(); calme(d)
