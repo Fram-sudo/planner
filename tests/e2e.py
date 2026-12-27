@@ -53,11 +53,13 @@ try:
             g.fill('#mP', 'motdepasse'); g.click('#porte .go'); g.wait_for_selector('#mL:not([hidden])', timeout=60000); libre(g); g.screenshot(path=S / 'mega.png'); g.fill('#mC', '123456'); g.click('#porte .go'); g.wait_for_selector('#porte', state='detached', timeout=60000); return mauvais
         # le PC commence seul, sans compte
         time.sleep(1); pc, d = app(1440, 860); d.goto(U); d.wait_for_selector('#porte'); d.wait_for_timeout(500); d.screenshot(path=S / 'bienvenue.png'); d.click('#bC'); d.wait_for_selector('#info', state='hidden')
+        def oui(g):
+            for _ in range(2): g.wait_for_timeout(420); g.click('#xo')
         page = lambda g, n: (g.click('#rm [data-n=%s]' % n), g.wait_for_timeout(200))
         for q in ('Dentiste mardi 14h30', 'Courses', 'Réviser demain 18h'): d.fill('#q', q); d.press('#q', 'Enter')
         d.wait_for_timeout(1500); ok('seul sur le PC', 'Sur cet appareil' in d.inner_text('#syn') and stat()['demandes'] == 0); ok('météo', '7' in d.inner_text('#amb'), d.inner_text('#amb'))
         ch = lambda q, z: d.evaluate("([l,q,z])=>{const v=APPLI.choisisVille(l,q,z);return v&&v.country}", [PAU, q, z]); ok('la bonne ville', [ch('Pau', 'Europe/Paris'), ch('pau, espagne', 'Europe/Paris'), ch('Paulista', 'Europe/Paris'), ch('Pau, Japon', 'Europe/Paris')] == ['France', 'Espagne', 'Brésil', None])
-        d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages-seul.png'); ok('pays affiché', 'Pau, France' in d.inner_text('#rm')); page(d, 'sync'); d.click('[data-x=mega]'); d.wait_for_selector('#mE'); ok('mauvais mot de passe refusé', "n'est pas bon" in relie(d)); d.wait_for_timeout(500); d.click('#dA [data-x=close]'); calme(d); ok('PC relié', d.inner_text('#syn') == 'À jour', d.inner_text('#syn'))
+        d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages-seul.png'); ok('pays affiché', 'Pau, France' in d.inner_text('#rm')); page(d, 'sync'); d.click('[data-x=lien][data-n=mega]'); d.wait_for_selector('#mE'); ok('mauvais mot de passe refusé', "n'est pas bon" in relie(d)); d.wait_for_timeout(500); d.click('#dA [data-x=close]'); calme(d); ok('PC relié', d.inner_text('#syn') == 'À jour', d.inner_text('#syn'))
         ok('mot de passe pas gardé', 'motdepasse' not in d.evaluate("new Promise(r=>{const q=indexedDB.open('planner-appli');q.onsuccess=()=>{const g=q.result.transaction('divers').objectStore('divers').getAll();g.onsuccess=()=>r(JSON.stringify(g.result))}})"))
         # le téléphone arrive avec MEGA dès le premier écran
         mo, m = app(390, 844, has_touch=True); m.goto(U); m.wait_for_selector('#porte'); m.wait_for_timeout(300); m.screenshot(path=S / 'bienvenue-tel.png'); m.click('#bM'); relie(m); m.wait_for_selector('#info', state='hidden'); m.wait_for_timeout(300); ok('tel voit Courses', m.locator('.it:has-text("Courses")').count() == 1)
@@ -80,7 +82,7 @@ try:
             s.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[])); m.wait_for_timeout(300)
         glisse(300, 80); apres = m.inner_text('.strip'); glisse(80, 300); ok('glisser change de semaine', avant != apres and m.inner_text('.strip') == avant); m.locator('.strip button:not(.ar) >> nth=2').tap(); m.wait_for_timeout(200); ok('toucher un jour', m.locator('.strip button:not(.ar) >> nth=2').get_attribute('aria-current') == 'date'); va(m, 'jour')
         # suppression, deuxième onglet
-        va(d, 'jour'); d.click('.it:has-text("Courses") .t'); d.click('#iDel'); d.wait_for_timeout(300); synchro(d, m); va(m, 'jour'); ok('supprimé partout', m.locator('.it:has-text("Courses")').count() == 0)
+        va(d, 'jour'); d.click('.it:has-text("Courses") .t'); d.click('#iDel'); oui(d); d.wait_for_timeout(300); synchro(d, m); va(m, 'jour'); ok('supprimé partout', m.locator('.it:has-text("Courses")').count() == 0)
         d2 = pc.new_page(); d2.goto(U); d2.wait_for_selector('#info', state='hidden'); d2.fill('#q', 'Depuis onglet 2'); d2.press('#q', 'Enter'); d2.wait_for_timeout(600); ok('deux onglets', d.locator('.it:has-text("onglet 2")').count() == 1); d2.close(); d.bring_to_front(); calme(d)
         # fichier : exporter du PC, l'ouvrir sur un troisième appareil sans compte, y travailler, le ramener
         d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages.png')
@@ -98,7 +100,7 @@ try:
             page(g, 'fichier')
             with g.expect_file_chooser() as x: g.click('[data-x=charge]')
             x.value.set_files(f); g.wait_for_timeout(400); txt = g.inner_text('#rs') if g.locator('#rs').is_visible() else ''; g.screenshot(path=S / 'import.png')
-            if b: g.click('[data-x=%s]' % b); g.wait_for_selector('#dA', state='hidden')
+            if b: g.click('[data-x=%s]' % b); oui(g) if b == 'reprend' else None; g.wait_for_selector('#dA', state='hidden')
             else: g.click('#dA [data-x=close]')
             g.wait_for_timeout(300); return txt
         txt = importe(d, '/tmp/planner-b.json', 'fusionne'); ok('fusion d\'un fichier', d.locator('.it:has-text("troisième")').count() == 1 and d.locator('.it:has-text("entre temps")').count() == 1 and d.locator('.it:has-text("onglet 2") .ck').get_attribute('aria-pressed') == 'true', txt.split('\n')[0])
@@ -109,7 +111,7 @@ try:
         importe(d, '/tmp/planner-v1.json', 'fusionne'); synchro(d, m); n = m.evaluate("new Promise(r=>{const q=indexedDB.open('planner-appli');q.onsuccess=()=>{const g=q.result.transaction('docs').objectStore('docs').count();g.onsuccess=()=>r(g.result)}})"); ok('400 tâches de l\'ancien format sur le tel', n > 400, str(n))
         # session expirée, puis arrêt
         urllib.request.urlopen(FM + '/expire'); d.evaluate('APPLI.sync()'); d.wait_for_timeout(1200); ok('session expirée signalée', 'reconnecter' in d.inner_text('#syn'), d.inner_text('#syn'))
-        m.click('#reg'); m.wait_for_timeout(200); page(m, 'sync'); m.click('[data-x=delie]'); m.click('[data-x=delie]'); m.wait_for_timeout(800); ok('synchro arrêtée, données gardées', 'Sur cet appareil' in m.inner_text('#se')); m.screenshot(path=S / 'reglages-tel.png')
+        m.click('#reg'); m.wait_for_timeout(200); page(m, 'sync'); m.click('[data-x=delie]'); oui(m); m.wait_for_timeout(800); ok('synchro arrêtée, données gardées', 'Sur cet appareil' in m.inner_text('#se')); m.screenshot(path=S / 'reglages-tel.png')
         # anglais
         m.evaluate("localStorage.setItem('planner27lang','en')"); en, e = app(390, 844); e.add_init_script("localStorage.setItem('planner27lang','en')"); e.goto(U); e.wait_for_selector('#porte'); ok('anglais', 'Start a planner' in e.inner_text('#porte')); e.click('#bC'); e.wait_for_selector('#q'); e.click('#reg'); e.wait_for_timeout(300); print(e.inner_text('#rm')[:400]); e.screenshot(path=S / 'en.png')
         b.close()
