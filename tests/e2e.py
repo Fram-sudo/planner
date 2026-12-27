@@ -53,10 +53,11 @@ try:
             g.fill('#mP', 'motdepasse'); g.click('#porte .go'); g.wait_for_selector('#mL:not([hidden])', timeout=60000); libre(g); g.screenshot(path=S / 'mega.png'); g.fill('#mC', '123456'); g.click('#porte .go'); g.wait_for_selector('#porte', state='detached', timeout=60000); return mauvais
         # le PC commence seul, sans compte
         time.sleep(1); pc, d = app(1440, 860); d.goto(U); d.wait_for_selector('#porte'); d.wait_for_timeout(500); d.screenshot(path=S / 'bienvenue.png'); d.click('#bC'); d.wait_for_selector('#info', state='hidden')
+        page = lambda g, n: (g.click('#rm [data-n=%s]' % n), g.wait_for_timeout(200))
         for q in ('Dentiste mardi 14h30', 'Courses', 'Réviser demain 18h'): d.fill('#q', q); d.press('#q', 'Enter')
         d.wait_for_timeout(1500); ok('seul sur le PC', 'Sur cet appareil' in d.inner_text('#syn') and stat()['demandes'] == 0); ok('météo', '7' in d.inner_text('#amb'), d.inner_text('#amb'))
         ch = lambda q, z: d.evaluate("([l,q,z])=>{const v=APPLI.choisisVille(l,q,z);return v&&v.country}", [PAU, q, z]); ok('la bonne ville', [ch('Pau', 'Europe/Paris'), ch('pau, espagne', 'Europe/Paris'), ch('Paulista', 'Europe/Paris'), ch('Pau, Japon', 'Europe/Paris')] == ['France', 'Espagne', 'Brésil', None])
-        d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages-seul.png'); ok('pays affiché', 'Pau, France' in d.inner_text('#rg')); d.click('[data-x=mega]'); d.wait_for_selector('#mE'); ok('mauvais mot de passe refusé', "n'est pas bon" in relie(d)); d.wait_for_timeout(500); d.click('#dA [data-x=close]'); calme(d); ok('PC relié', d.inner_text('#syn') == 'À jour', d.inner_text('#syn'))
+        d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages-seul.png'); ok('pays affiché', 'Pau, France' in d.inner_text('#rm')); page(d, 'sync'); d.click('[data-x=mega]'); d.wait_for_selector('#mE'); ok('mauvais mot de passe refusé', "n'est pas bon" in relie(d)); d.wait_for_timeout(500); d.click('#dA [data-x=close]'); calme(d); ok('PC relié', d.inner_text('#syn') == 'À jour', d.inner_text('#syn'))
         ok('mot de passe pas gardé', 'motdepasse' not in d.evaluate("new Promise(r=>{const q=indexedDB.open('planner-appli');q.onsuccess=()=>{const g=q.result.transaction('divers').objectStore('divers').getAll();g.onsuccess=()=>r(JSON.stringify(g.result))}})"))
         # le téléphone arrive avec MEGA dès le premier écran
         mo, m = app(390, 844, has_touch=True); m.goto(U); m.wait_for_selector('#porte'); m.wait_for_timeout(300); m.screenshot(path=S / 'bienvenue-tel.png'); m.click('#bM'); relie(m); m.wait_for_selector('#info', state='hidden'); m.wait_for_timeout(300); ok('tel voit Courses', m.locator('.it:has-text("Courses")').count() == 1)
@@ -65,7 +66,7 @@ try:
         synchro(d, m); a = stat(); synchro(d, m); z = stat(); ok('au repos, rien ne part', a['ecritures'] == z['ecritures'] and a['lectures'] == z['lectures'], str(z)); ok('un fichier par appareil', z['noeuds'] == 3, str(z['noeuds']))
         # le tel perd le réseau, redémarre, travaille ; pendant ce temps le PC touche aux mêmes choses
         mo.set_offline(True); m.reload(); m.wait_for_timeout(1500); ok('tel relancé hors ligne', m.locator('.it:has-text("Courses")').count() == 1 and m.evaluate("document.fonts.check('500 16px Rubik')"))
-        m.click('.it:has-text("Courses") .ck'); m.fill('#q', 'Kiné jeudi 9h'); m.press('#q', 'Enter'); va(m, 'notes'); m.click('[data-x=newn]'); m.type('#ed', 'Voyage\nJapon\nBudget'); m.wait_for_timeout(1100); m.reload(); m.wait_for_timeout(1200); m.click('#reg'); m.wait_for_timeout(200); ok('changements en attente', 'en attente' in m.inner_text('#se'), m.inner_text('#se')); m.click('#dA [data-x=close]')
+        m.click('.it:has-text("Courses") .ck'); m.fill('#q', 'Kiné jeudi 9h'); m.press('#q', 'Enter'); va(m, 'notes'); m.click('[data-x=newn]'); m.type('#ed', 'Voyage\nJapon\nBudget'); m.wait_for_timeout(1100); m.reload(); m.wait_for_timeout(1200); m.click('#reg'); m.wait_for_timeout(200); page(m, 'sync'); ok('changements en attente', 'en attente' in m.inner_text('#se'), m.inner_text('#se')); m.click('#dA [data-x=close]')
         d.click('.it:has-text("Courses") .t'); d.fill('#iL', 'Leclerc'); d.click('#fI .go'); d.wait_for_timeout(300); calme(d); mo.set_offline(False); m.wait_for_timeout(1000); calme(m); synchro(d, m); va(m, 'jour')
         for nom, g in (('PC', d), ('tel', m)): r = g.locator('.it:has-text("Courses")'); ok(nom + ' : coché et lieu gardé', r.locator('.ck').get_attribute('aria-pressed') == 'true' and 'Leclerc' in r.inner_text())
         # la même note modifiée des deux côtés, hors ligne tous les deux
@@ -83,16 +84,18 @@ try:
         d2 = pc.new_page(); d2.goto(U); d2.wait_for_selector('#info', state='hidden'); d2.fill('#q', 'Depuis onglet 2'); d2.press('#q', 'Enter'); d2.wait_for_timeout(600); ok('deux onglets', d.locator('.it:has-text("onglet 2")').count() == 1); d2.close(); d.bring_to_front(); calme(d)
         # fichier : exporter du PC, l'ouvrir sur un troisième appareil sans compte, y travailler, le ramener
         d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages.png')
+        page(d, 'fichier')
         with d.expect_download() as x: d.click('[data-x=sauve]')
         x.value.save_as('/tmp/planner-a.json'); ok('export', x.value.suggested_filename.startswith('planner-') and json.load(open('/tmp/planner-a.json'))['f'] == 2, x.value.suggested_filename)
         co, t = app(800, 900); t.goto(U)
         with t.expect_file_chooser() as f: t.click('#bF')
         f.value.set_files('/tmp/planner-a.json'); t.wait_for_selector('#porte', state='detached'); t.wait_for_timeout(500); ok('ouvert ailleurs', t.locator('.it:has-text("onglet 2")').count() == 1)
-        t.fill('#q', 'Ajouté sur le troisième'); t.press('#q', 'Enter'); t.click('.it:has-text("onglet 2") .ck'); t.wait_for_timeout(400); t.click('#reg')
+        t.fill('#q', 'Ajouté sur le troisième'); t.press('#q', 'Enter'); t.click('.it:has-text("onglet 2") .ck'); t.wait_for_timeout(400); t.click('#reg:visible, #reg2:visible'); page(t, 'fichier')
         with t.expect_download() as x: t.click('[data-x=sauve]')
         x.value.save_as('/tmp/planner-b.json'); d.fill('#q', 'Ajouté entre temps'); d.press('#q', 'Enter'); d.wait_for_timeout(300)
         def importe(g, f, b):
             g.evaluate("document.querySelector('#reg2').offsetParent?document.querySelector('#reg2').click():document.querySelector('#reg').click()")
+            page(g, 'fichier')
             with g.expect_file_chooser() as x: g.click('[data-x=charge]')
             x.value.set_files(f); g.wait_for_timeout(400); txt = g.inner_text('#rs') if g.locator('#rs').is_visible() else ''; g.screenshot(path=S / 'import.png')
             if b: g.click('[data-x=%s]' % b); g.wait_for_selector('#dA', state='hidden')
@@ -106,9 +109,9 @@ try:
         importe(d, '/tmp/planner-v1.json', 'fusionne'); synchro(d, m); n = m.evaluate("new Promise(r=>{const q=indexedDB.open('planner-appli');q.onsuccess=()=>{const g=q.result.transaction('docs').objectStore('docs').count();g.onsuccess=()=>r(g.result)}})"); ok('400 tâches de l\'ancien format sur le tel', n > 400, str(n))
         # session expirée, puis arrêt
         urllib.request.urlopen(FM + '/expire'); d.evaluate('APPLI.sync()'); d.wait_for_timeout(1200); ok('session expirée signalée', 'reconnecter' in d.inner_text('#syn'), d.inner_text('#syn'))
-        m.click('#reg'); m.wait_for_timeout(200); m.click('[data-x=delie]'); m.click('[data-x=delie]'); m.wait_for_timeout(800); ok('synchro arrêtée, données gardées', 'Sur cet appareil' in m.inner_text('#se')); m.screenshot(path=S / 'reglages-tel.png')
+        m.click('#reg'); m.wait_for_timeout(200); page(m, 'sync'); m.click('[data-x=delie]'); m.click('[data-x=delie]'); m.wait_for_timeout(800); ok('synchro arrêtée, données gardées', 'Sur cet appareil' in m.inner_text('#se')); m.screenshot(path=S / 'reglages-tel.png')
         # anglais
-        m.evaluate("localStorage.setItem('planner27lang','en')"); en, e = app(390, 844); e.add_init_script("localStorage.setItem('planner27lang','en')"); e.goto(U); e.wait_for_selector('#porte'); ok('anglais', 'Start a planner' in e.inner_text('#porte')); e.click('#bC'); e.wait_for_selector('#q'); e.click('#reg'); e.wait_for_timeout(300); print(e.inner_text('#rg')[-520:]); e.screenshot(path=S / 'en.png')
+        m.evaluate("localStorage.setItem('planner27lang','en')"); en, e = app(390, 844); e.add_init_script("localStorage.setItem('planner27lang','en')"); e.goto(U); e.wait_for_selector('#porte'); ok('anglais', 'Start a planner' in e.inner_text('#porte')); e.click('#bC'); e.wait_for_selector('#q'); e.click('#reg'); e.wait_for_timeout(300); print(e.inner_text('#rm')[:400]); e.screenshot(path=S / 'en.png')
         b.close()
 finally:
     for x in P: x.terminate()
