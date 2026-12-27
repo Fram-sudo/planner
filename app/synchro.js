@@ -15,7 +15,7 @@
   // ---- état en mémoire, abonnements, autres onglets
   // un document : { p, v, vv, t, h, sale, av } ; av = version d'avant les changements pas encore numérotés
   const D = new Map(), abos = [], suivis = [];
-  let moi = null, nuage = null, N = null, gen = 0, envoye = 0, vus = {}, appareils = {}, etat = 'seul', derniere = 0, depot = '', pb = '';
+  let moi = null, nuage = null, N = null, gen = 0, envoye = 0, vus = {}, appareils = {}, etat = 'seul', derniere = 0, depot = '', pb = '', envoiLe = 0;
   const canal = 'BroadcastChannel' in self ? new BroadcastChannel('planner-appli') : null, crie = () => canal && canal.postMessage('maj');
   const snap = c => ({ docs: [...D.values()].filter(d => d.v !== null && d.p.startsWith(c + '/')).map(d => ({ id: d.p.slice(c.length + 1), data: () => d.v })), metadata: { fromCache: false } });
   const previens = l => { const cs = new Set(l.map(x => x.slice(0, x.lastIndexOf('/')))); for (const [c, f] of abos) if (cs.has(c)) f(snap(c)); };
@@ -66,9 +66,9 @@
       let r = null; try { r = lis(await NUAGES.deballe(u)); } catch {} if (n0 !== nuage) return; const plus = { vus: vus = { ...vus, [f.nom]: f.sig } };
       if (!r) { console.warn('fichier illisible', f.nom); if (nuage.type === 'mega') await tour1(() => ecrit([], plus)); else delete vus[f.nom]; continue; } // dans un dossier, il est peut-être encore en train d'arriver
       if (r.id && r.id !== moi.id) plus.appareils = appareils = { ...appareils, [r.id]: { nom: r.nom, le: r.le } }; await accueille(r.docs, plus); }
-    const { texte, g } = await monFichier(), la = l.find(f => f.nom === mien);
+    const { texte, g } = await monFichier(), la = l.some(f => f.nom === mien) && (!N.range || await N.range(mien, depot));
     // retenu tout de suite : si la suite rate, le prochain essai ne renvoie pas le même fichier
-    if (g !== envoye || !la || nuage.type === 'mega' && la.sig !== depot) { const x = await N.ecrire(mien, await NUAGES.emballe(texte)); if (n0 !== nuage) return; envoye = g; depot = nuage.type === 'mega' ? x : ''; await tour1(() => ecrit([], { envoye, depot })); }
+    if (g !== envoye || !la && (nuage.type !== 'mega' || Date.now() - envoiLe > 6e5)) { const x = await N.ecrire(mien, await NUAGES.emballe(texte), depot); envoiLe = Date.now(); if (n0 !== nuage) return; envoye = g; depot = nuage.type === 'mega' ? x : ''; await tour1(() => ecrit([], { envoye, depot })); }
     if (rate && rate.code === 'absent' && !bis) return tour(true); // l'autre appareil vient peut-être de le remplacer
     if (rate) throw rate; recul = 0; pb = ''; derniere = Date.now(); await tour1(() => ecrit([], { envoye, derniere })); dit('ajour'); if (attente()) bientot(500);
   }

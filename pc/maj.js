@@ -45,8 +45,10 @@ const lance = (c, a) => new Promise((ok, non) => { let t = ''; const p = spawn(c
 const rouvre = (chemin, pid = process.pid) => spawn('/bin/sh', ['-c', 'i=0; while kill -0 "$1" 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; exec "$2"', 'sh', String(pid), chemin], { detached: true, stdio: 'ignore', cwd: os.homedir() }).unref();
 
 /* suis(etat, valeur) ; relance(chemin) redémarre le logiciel ; quitte() le ferme ; coffre : où garder le fichier entre deux essais */
+// un logiciel relancé par une ancienne version du planner n'a plus le droit de demander le mot de passe (NoNewPrivs), et ses enfants non plus
+const bride = () => { try { return /^NoNewPrivs:\s*1/m.test(fs.readFileSync('/proc/self/status', 'utf8')); } catch { return false; } };
 async function installe({ fetch, version, suis, relance, quitte, neuve, coffre, verrou = '/var/lib/pacman/db.lck', patience = 60, pause }) {
-  const g = genre(); if (!g) throw souci('genre');
+  const g = genre(); if (!g) throw souci('genre'); if ((g === 'pacman' || g === 'deb') && bride()) throw souci('relance');
   if (g === 'appimage') { // à côté de l'ancienne, puis à sa place d'un coup
     const dossier = path.dirname(process.env.APPIMAGE), tmp = await fs.promises.mkdtemp(path.join(dossier, '.planner-')).catch(() => { throw souci('droits'); });
     try { const f = await telecharge({ fetch, version, genre: g, dossier: tmp, suis, neuve, pause }); suis('installe'); await fs.promises.chmod(f, 0o755); await fs.promises.rename(f, process.env.APPIMAGE); } finally { await fs.promises.rm(tmp, { recursive: true, force: true }); }
@@ -58,6 +60,7 @@ async function installe({ fetch, version, suis, relance, quitte, neuve, coffre, 
   if (g === 'pacman') for (let k = 0; fs.existsSync(verrou); k++) { if (!k) suis('attend'); if (k >= patience) throw souci('occupe', verrou); await dors(1000); }
   suis('installe'); const { n, t } = await lance('pkexec', g === 'pacman' ? ['pacman', '-U', '--noconfirm', f] : ['apt-get', 'install', '-y', f]); // le système demande le mot de passe dans sa propre fenêtre
   if (n === 126 || n === 127 && /not authorized|dismissed/i.test(t)) throw souci('annule', t.trim()); if (n && /db\.lck|lock database|verrouiller|dpkg\/lock/i.test(t)) throw souci('occupe', t.trim().split('\n').slice(-2).join(' '));
+  if (/setuid root/.test(t)) throw souci('relance', t.trim());
   if (n) throw souci('installation', t.trim().split('\n').slice(-3).join(' ')); await fs.promises.rm(dossier, { recursive: true, force: true }); return relance();
 }
 module.exports = { plusRecente, genre, cherche, telecharge, installe, rouvre };

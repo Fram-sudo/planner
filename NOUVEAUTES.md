@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.5.3
+
+- **MEGA : la synchro voit enfin les derniers fichiers.** MEGA donne une liste qui peut dater, et le planner ne demandait pas ce qui avait changé depuis. Du coup il renvoyait son fichier à chaque essai, n'effaçait pas les anciens, et finissait par dire « Nuage injoignable ».
+- Les fichiers en trop dans le dossier Planner s'effacent tout seuls.
+- Mise à jour sous Linux : si le planner n'a pas le droit de demander ton mot de passe, il te dit de le fermer et de le rouvrir.
+
 ## 1.5.2
 
 - **MEGA : plus de « Compte à reconnecter » pour rien.** Quand le fichier d'un autre appareil manquait, le planner croyait que ta connexion était refusée. Maintenant il réessaie, et la page Synchro dit ce qui coince.
