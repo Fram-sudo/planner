@@ -55,7 +55,7 @@ curl -LO https://github.com/Fram-sudo/planner/releases/latest/download/Planner-l
 sudo pacman -U Planner-linux.pkg.tar.xz
 ```
 
-Pour mettre à jour, relance les deux commandes. Pour désinstaller : `sudo pacman -R framana-planner`.
+Pour désinstaller : `sudo pacman -R framana-planner`.
 
 Sans terminal : dans Octopi, installe le fichier comme paquet local. Sinon prends l'AppImage, elle se lance d'un double-clic.
 </details>
@@ -88,7 +88,7 @@ Ouvre `Planner-windows.exe`, il s'installe tout seul. Windows affiche un écran 
 <details>
 <summary><b>Android</b></summary>
 
-Ouvre `Planner-android.apk` sur ton téléphone. La première fois, Android te demande d'autoriser ton navigateur à installer des applis : accepte, puis reviens en arrière. Pour mettre à jour, installe le nouvel APK par-dessus, tes données restent.
+Ouvre `Planner-android.apk` sur ton téléphone. La première fois, Android te demande d'autoriser ton navigateur à installer des applis : accepte, puis reviens en arrière. 
 </details>
 
 <details>
@@ -100,6 +100,10 @@ Ouvre `Planner-android.apk` sur ton téléphone. La première fois, Android te d
 
 Passe bien par l'icône : dans un simple onglet, iOS peut effacer tes données au bout de quelques jours. Après la première ouverture, il marche sans internet.
 </details>
+
+## Mettre à jour
+
+Dans le logiciel et l'appli Android : **Réglages > Vérifier**, puis **Installer**. Le planner télécharge la nouvelle version, vérifie que c'est le bon fichier et l'installe. Tes données restent. La web app se met à jour toute seule.
 
 ## Synchroniser ses appareils
 

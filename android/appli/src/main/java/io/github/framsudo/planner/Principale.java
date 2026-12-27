@@ -33,6 +33,7 @@ public class Principale extends Activity {
     private static final int CHOISIR = 1, ENREGISTRER = 2;
 
     private WebView web;
+    private Maj maj;
     private ValueCallback<Uri[]> attendFichier;
     private String aEcrire;
 
@@ -50,6 +51,7 @@ public class Principale extends Activity {
             return i.consumeSystemWindowInsets();
         });
         setContentView(cadre);
+        maj = new Maj(this, (e, x) -> runOnUiThread(() -> { if (web != null) web.evaluateJavascript("self.MAJ_ETAT&&MAJ_ETAT(" + org.json.JSONObject.quote(e) + "," + org.json.JSONObject.quote(x) + ")", null); }));
 
         WebSettings r = web.getSettings();
         r.setJavaScriptEnabled(true);
@@ -119,6 +121,9 @@ public class Principale extends Activity {
         public String nom() { return Build.MODEL; }
 
         @JavascriptInterface
+        public void installe() { runOnUiThread(() -> maj.lance()); }
+
+        @JavascriptInterface
         public void enregistre(String nom, String type, String texte) {
             runOnUiThread(() -> {
                 aEcrire = texte;
@@ -168,5 +173,5 @@ public class Principale extends Activity {
     protected void onResume() { super.onResume(); web.onResume(); }
 
     @Override
-    protected void onDestroy() { ((FrameLayout) web.getParent()).removeAllViews(); web.destroy(); super.onDestroy(); }
+    protected void onDestroy() { maj.ferme(); ((FrameLayout) web.getParent()).removeAllViews(); web.destroy(); web = null; super.onDestroy(); }
 }

@@ -124,6 +124,7 @@
     etat: () => ({ e: etat, n: attente(), derniere, type: nuage && nuage.type, ou: nuage && (nuage.compte || nuage.chemin), appareils: Object.values(appareils), nom: moi && moi.nom }),
     lot: changeLot, suis: f => suivis.push(f), sync: () => { recul = 0; return sync(); }, ville: () => setTimeout(() => meteo(true), 300), choisis, lis,
     relieMega: async () => { if (await fenMega()) { sync(); return true; } return false; }, relieDossier: async () => { if (await prendDossier()) { sync(); return true; } return false; }, delie,
+    pret: () => file.catch(() => {}), // tout ce qui a été tapé est écrit
     fichier: async () => (await monFichier()).texte, fusionne: r => accueille(r.docs, { fichier: true }).then(n => { bientot(300); return n; }),
     // ce que la fusion changerait, sans rien toucher
     essai: r => { let n = 0; for (const [x, d] of r.docs) { const o = D.get(x), a = o && (o.sale || Object.keys(o.vv).length) ? { v: o.v, vv: o.sale ? { ...o.vv, [moi.id]: (o.vv[moi.id] || 0) + 1 } : o.vv, t: o.t, h: o.av ? [...o.h, o.av] : o.h } : null, m = unir(a, d); if (!pareil(m.v, o ? o.v : null)) n++; } return n; },

@@ -47,6 +47,10 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 
 On iPhone, do use the icon: in a plain tab, iOS may erase your data after a few days.
 
+## Update
+
+In the desktop and Android apps: **Settings > Check for updates**, then **Install**. Your data stays. The web app updates itself.
+
 ## Sync your devices
 
 Everything stays on your device until you decide otherwise.

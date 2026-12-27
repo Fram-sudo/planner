@@ -1,6 +1,6 @@
 // La fenêtre du planner. L'interface est la même que la web app, servie depuis le logiciel : aucun site n'est chargé.
 const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, session, shell } = require('electron');
-const path = require('node:path'), fs = require('node:fs'), os = require('node:os'), { pathToFileURL } = require('node:url'), dossier = require('./dossier');
+const path = require('node:path'), fs = require('node:fs'), os = require('node:os'), { pathToFileURL } = require('node:url'), dossier = require('./dossier'), maj = require('./maj');
 const APPLI = app.isPackaged ? path.join(process.resourcesPath, 'appli') : path.join(__dirname, '../app'), ORIGINE = 'app://planner', ESSAI = process.argv.includes('--essai');
 if (ESSAI) app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'planner-'))); // la vérification des versions sur GitHub
 const REGLAGES = path.join(app.getPath('userData'), 'fenetre.json');
@@ -20,6 +20,13 @@ main('dossier:lister', () => R.dossier ? dossier.lister(R.dossier) : null);
 main('dossier:lire', n => dossier.lire(R.dossier, n));
 main('dossier:ecrire', (n, u) => dossier.ecrire(R.dossier, n, u));
 main('dossier:oublier', () => { delete R.dossier; garde(); surveille(); });
+
+let enMaj = false; // une seule mise à jour à la fois
+main('maj:installe', async () => {
+  if (enMaj) return null; enMaj = true;
+  try { await maj.installe({ fetch: (u, o) => net.fetch(u, o), version: app.getVersion(), suis: (e, v) => fen && !fen.isDestroyed() && fen.webContents.send('maj', e, v), relance: c => { app.relaunch(c ? { execPath: c, args: [] } : {}); app.exit(0); }, quitte: () => app.quit() }); return null; }
+  catch (e) { console.error('mise à jour', e); return { code: e.code || 'erreur', detail: String(e.message || '').slice(0, 300) }; } finally { enMaj = false; }
+});
 
 function ouvre() {
   protocol.handle('app', q => {

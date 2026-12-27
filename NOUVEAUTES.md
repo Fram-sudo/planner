@@ -1,13 +1,12 @@
 # Nouveautés
 
-## 1.0.1
+## 1.1.0
 
-- La bonne icône partout sur Linux. Avant, le thème d'icônes pouvait en mettre une autre à la place.
-- L'icône de l'iPhone remplit bien le carré, sans coins noirs.
-- Le paquet pour CachyOS et Arch s'appelle maintenant `framana-planner`, et son fichier finit par `.pkg.tar.xz` : Octopi peut l'installer.
-- La barre de défilement suit les couleurs du planner.
+- Le planner se met à jour depuis ses réglages : **Vérifier**, puis **Installer**. Il télécharge la version, contrôle le fichier et redémarre. Rien ne se fait sans toi.
+- La bonne icône partout. Avant, le thème Linux pouvait en mettre une autre, et l'iPhone montrait des coins noirs.
+- Le paquet pour CachyOS et Arch s'appelle maintenant `framana-planner`, et Octopi peut installer son fichier.
 
-Si tu avais la 1.0.0 sur CachyOS ou Arch, enlève-la d'abord avec `sudo pacman -R planner`. Tes données restent.
+Si tu as la 1.0.0 sur CachyOS ou Arch, enlève-la d'abord avec `sudo pacman -R planner`. Tes données restent.
 
 ## 1.0.0
 
