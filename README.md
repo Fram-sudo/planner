@@ -146,7 +146,7 @@ cd pc && npm install && npm start # le logiciel PC
 | `app/` | L'appli, la même partout. `moteur.js` fusionne, `nuages.js` parle à MEGA et aux dossiers, `scene.js` dessine le cerisier |
 | `pc/` | Le logiciel Linux et Windows (Electron) |
 | `android/` | L'appli Android |
-| `outils/` | La version, les images du README, la clé Android |
+| `outils/` | La version et les images du README |
 | `tests/` | Les tests, avec un faux serveur MEGA |
 
 <details>
@@ -154,9 +154,9 @@ cd pc && npm install && npm start # le logiciel PC
 
 1. Change `version` dans `package.json` et ajoute la section dans `NOUVEAUTES.md`.
 2. Lance `npm run prepare-appli`, puis envoie sur `main` : la web app se met à jour toute seule.
-3. `git tag v1.2.3 && git push origin v1.2.3` : GitHub fabrique les logiciels, les ouvre pour vérifier qu'ils démarrent et crée la version.
+3. Sur GitHub, va dans **Actions > Sortie > Run workflow** et coche **Sortir la version**. GitHub fabrique les logiciels, ouvre ceux de Linux et Windows pour vérifier qu'ils démarrent, et met tout dans Releases.
 
-Une seule fois au tout début : **Settings > Pages > Source : GitHub Actions**, et `bash outils/cle-android.sh` pour la clé Android.
+La clé qui signe l'appli Android est dans le secret `ANDROID_CLE` du dépôt. Il ne faut jamais la changer, sinon Android refuse les mises à jour.
 </details>
 
 ## Licence

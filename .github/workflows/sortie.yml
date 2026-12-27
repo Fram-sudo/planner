@@ -1,6 +1,10 @@
-# Fabrique les logiciels. Un tag v1.2.3 crée la version sur GitHub ; lancé à la main, il fabrique tout sans rien sortir.
+# Fabrique les logiciels. Sur GitHub : Actions > Sortie > Run workflow. Coche "Sortir la version" pour la mettre dans Releases,
+# sinon il fabrique et vérifie tout sans rien sortir. Le numéro vient de package.json.
 name: Sortie
-on: { push: { tags: ['v*'] }, workflow_dispatch: {} }
+on:
+  workflow_dispatch:
+    inputs:
+      sortir: { description: 'Sortir la version', type: boolean, default: false }
 permissions: { contents: read }
 jobs:
   linux:
@@ -9,9 +13,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - name: Le tag et package.json disent la même version
-        if: github.ref_type == 'tag'
-        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm test && npm run prepare-appli
       - run: sudo apt-get update && sudo apt-get install -y libarchive-tools xvfb
       - run: npm ci && npm run linux
@@ -46,8 +47,11 @@ jobs:
         with: { name: photo-windows, path: windows.png }
   android:
     runs-on: ubuntu-latest
-    env: { CLE: '${{ secrets.ANDROID_CLE }}' }
+    env: { CLE: '${{ secrets.ANDROID_CLE }}' } # mot de passe:clé en base64
     steps:
+      - name: Pas de sortie sans la clé Android
+        if: inputs.sortir && env.CLE == ''
+        run: echo "::error::Il manque le secret ANDROID_CLE (Settings > Secrets and variables > Actions)." && exit 1
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
@@ -77,19 +81,20 @@ jobs:
       - name: APK signé
         if: env.CLE != ''
         working-directory: android
-        env: { CLE_MDP: '${{ secrets.ANDROID_MDP }}' }
         run: |
-          echo "$CLE" | base64 -d > "$RUNNER_TEMP/cle.p12"
+          CLE=$(printf %s "$CLE" | tr -d '[:space:]')
+          export CLE_MDP="${CLE%%:*}"; echo "::add-mask::$CLE_MDP"
+          printf %s "${CLE#*:}" | base64 -d > "$RUNNER_TEMP/cle.p12"
           CLE_FICHIER="$RUNNER_TEMP/cle.p12" gradle assembleRelease --no-daemon
           rm "$RUNNER_TEMP/cle.p12"
           cp appli/build/outputs/apk/release/appli-release.apk ../Planner-android.apk
       - if: env.CLE == ''
-        run: echo "::warning::Pas de clé Android, donc pas d'APK dans cette version. Lance outils/cle-android.sh une fois sur ton PC."
+        run: echo "::warning::Pas de clé Android, donc pas d'APK dans cette version. Il manque le secret ANDROID_CLE."
       - uses: actions/upload-artifact@v7
         if: env.CLE != ''
         with: { name: android, path: Planner-android.apk, if-no-files-found: error }
   publier:
-    if: github.ref_type == 'tag'
+    if: inputs.sortir
     needs: [linux, windows, android]
     runs-on: ubuntu-latest
     permissions: { contents: write }
@@ -99,6 +104,7 @@ jobs:
         with: { path: colis }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.md
+          V=$(node -p "require('./package.json').version")
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.md
           mapfile -t F < <(find colis -type f -name 'Planner-*')
-          gh release create "$GITHUB_REF_NAME" "${F[@]}" --title "Planner ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          gh release create "v$V" "${F[@]}" --target "$GITHUB_SHA" --title "Planner $V" --notes-file notes.md

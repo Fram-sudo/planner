@@ -15,7 +15,7 @@ android {
         versionName = version
     }
     signingConfigs {
-        // la clé n'est jamais dans le dépôt, voir outils/cle-android.sh
+        // la clé n'est jamais dans le dépôt, elle vient du secret ANDROID_CLE sur GitHub
         if (System.getenv('CLE_FICHIER')) sortie {
             storeFile = file(System.getenv('CLE_FICHIER'))
             storeType = 'pkcs12'
