@@ -151,10 +151,10 @@ cd pc && npm install && npm start # le logiciel PC
 
 | Dossier | Dedans |
 |:--|:--|
-| `app/` | L'appli, la même partout. `moteur.js` fusionne, `nuages.js` parle à MEGA et aux dossiers, `scene.js` dessine le cerisier |
+| `app/` | L'appli, la même partout. `moteur.js` fusionne, `nuages.js` parle à MEGA et aux dossiers, `peintre.js` prépare le décor, `scene.js` l'anime |
 | `pc/` | Le logiciel Linux et Windows (Electron) |
 | `android/` | L'appli Android |
-| `outils/` | La version, les jours fériés et les images du README |
+| `outils/` | La version, les jours fériés et les images du README. `outils/dessin/` fait pousser l'arbre et sculpte la lanterne |
 | `tests/` | Les tests, avec un faux serveur MEGA |
 
 <details>

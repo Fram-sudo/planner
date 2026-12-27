@@ -1,5 +1,12 @@
 # Nouveautés
 
+## 1.3.0
+
+- **L'animation suit la vitesse de ton écran.** Elle était limitée à 30 images par seconde. Maintenant, c'est la carte graphique qui anime le décor. Si un appareil a du mal, le dessin devient un peu moins fin pour rester fluide.
+- **Le cerisier est redessiné en entier**, avec un tronc tordu, une vraie écorce, de la mousse et des racines qui s'enfoncent dans la terre.
+- **La lanterne est en pierre**, et sa flamme éclaire l'herbe et le tronc la nuit. Sur téléphone, elle est enfin bien posée sur la berge.
+- Des rochers, de l'herbe qui plie avec le vent, et des pétales qui s'accumulent au pied de l'arbre au fil de l'année.
+
 ## 1.2.0
 
 - **Ton accueil comme tu veux.** Touche « Modifier l'accueil » en bas de la page, puis glisse les blocs. Le moins en cache un, et tu le remets quand tu veux. Le PC et le téléphone gardent chacun leur disposition.
