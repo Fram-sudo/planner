@@ -28,9 +28,11 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 ## Au quotidien
 
 - **Écris comme tu parles.** « Dentiste mardi 14h30 » et le rendez-vous se range tout seul au bon endroit.
-- **Semaine, mois, année.** Glisse un rendez-vous pour le déplacer. Les jours fériés français sont calculés pour toutes les années.
+- **Semaine, mois, année.** Glisse un rendez-vous pour le déplacer.
 - **Des notes** avec des cases à cocher, du gras et des titres.
 - **Des habitudes et des objectifs**, avec un bilan à la fin de la semaine.
+- **Les jours fériés de ton pays.** Ils suivent ta ville, avec 207 pays et territoires au choix. Tu peux en prendre deux à la fois.
+- **Un accueil à ta façon.** Glisse les blocs où tu veux, cache ceux qui ne te servent pas, et range tes domaines et tes habitudes.
 - **La météo** de ta ville, heure par heure.
 - **En français ou en anglais.**
 
@@ -103,7 +105,7 @@ Passe bien par l'icône : dans un simple onglet, iOS peut effacer tes données a
 
 ## Mettre à jour
 
-Dans le logiciel et l'appli Android : **Réglages > Vérifier**, puis **Installer**. Le planner télécharge la nouvelle version, vérifie que c'est le bon fichier et l'installe. Tes données restent. La web app se met à jour toute seule.
+Dans le logiciel et l'appli Android : **Réglages > À propos > Vérifier**, puis **Installer**. Le planner télécharge la nouvelle version, vérifie que c'est le bon fichier et l'installe. Tes données restent. La web app se met à jour toute seule.
 
 ## Synchroniser ses appareils
 
@@ -111,19 +113,19 @@ Au départ, tout reste sur ton appareil. Pour retrouver ton planner ailleurs, tu
 
 ### Avec MEGA, partout
 
-Dans **Réglages > Relier MEGA**, entre ton compte. Fais pareil sur tes autres appareils et c'est fini. Quelques secondes après une modif, elle part. Les autres appareils la prennent dans la minute, ou dès que tu les ouvres.
+Dans **Réglages > Synchronisation > Relier MEGA**, entre ton compte. Fais pareil sur tes autres appareils et c'est fini. Quelques secondes après une modif, elle part. Les autres appareils la prennent dans la minute, ou dès que tu les ouvres.
 
 Prends plutôt [un compte MEGA gratuit](https://mega.nz/register) juste pour ça. Ton mot de passe n'est pas gardé, mais la session reste sur l'appareil et elle donne accès à tout le compte.
 
 ### Avec un dossier, entre PC
 
-Si tu as déjà Google Drive, MEGAsync ou Syncthing sur ton PC, choisis un de leurs dossiers dans **Réglages > Choisir un dossier**. Ça marche dans le logiciel Linux et Windows.
+Si tu as déjà Google Drive, MEGAsync ou Syncthing sur ton PC, choisis un de leurs dossiers dans **Réglages > Synchronisation > Choisir un dossier**. Ça marche dans le logiciel Linux et Windows.
 
 Avec MEGAsync, prends le dossier `Planner` à la racine de ton compte : tes téléphones reliés à MEGA lisent le même.
 
 ### Avec un fichier, à la main
 
-**Réglages > Exporter** met tout ton planner dans un fichier. Ouvre-le sur l'autre appareil avec **Importer**. Il est fusionné avec ce qu'il y a déjà, il n'écrase rien.
+**Réglages > Sauvegarde > Exporter** met tout ton planner dans un fichier. Ouvre-le sur l'autre appareil avec **Importer**. Il est fusionné avec ce qu'il y a déjà, il n'écrase rien.
 
 ### Et si je modifie la même chose sur deux appareils ?
 
@@ -152,7 +154,7 @@ cd pc && npm install && npm start # le logiciel PC
 | `app/` | L'appli, la même partout. `moteur.js` fusionne, `nuages.js` parle à MEGA et aux dossiers, `scene.js` dessine le cerisier |
 | `pc/` | Le logiciel Linux et Windows (Electron) |
 | `android/` | L'appli Android |
-| `outils/` | La version et les images du README |
+| `outils/` | La version, les jours fériés et les images du README |
 | `tests/` | Les tests, avec un faux serveur MEGA |
 
 <details>
@@ -168,3 +170,5 @@ La clé qui signe l'appli Android est dans le secret `ANDROID_CLE` du dépôt. I
 ## Licence
 
 [MIT](LICENSE). Créé par **Framana**. La synchro MEGA utilise [megajs](https://github.com/qgustavor/mega) et la météo [Open-Meteo](https://open-meteo.com/).
+
+Les jours fériés (`app/feries.js`) viennent de [date-holidays](https://github.com/commenthol/date-holidays), d'après Wikipédia. Ce fichier-là est sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr).

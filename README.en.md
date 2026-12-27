@@ -28,9 +28,11 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 ## Day to day
 
 - **Write the way you talk.** The quick-add line understands French phrases such as "Dentiste mardi 14h30".
-- **Week, month, year.** Drag an event to move it. French public holidays are worked out for every year.
+- **Week, month, year.** Drag an event to move it.
 - **Notes** with checkboxes, bold and headings.
 - **Habits and goals**, with a review at the end of the week.
+- **Your country's public holidays.** They follow your city, with 207 countries and territories to pick from. You can use two at once.
+- **A home page your way.** Drag the blocks around, hide the ones you don't need, and arrange your areas and habits.
 - **The weather** in your city, hour by hour.
 - **In French or English.**
 
@@ -49,15 +51,15 @@ On iPhone, do use the icon: in a plain tab, iOS may erase your data after a few 
 
 ## Update
 
-In the desktop and Android apps: **Settings > Check for updates**, then **Install**. Your data stays. The web app updates itself.
+In the desktop and Android apps: **Settings > About > Check for updates**, then **Install**. Your data stays. The web app updates itself.
 
 ## Sync your devices
 
 Everything stays on your device until you decide otherwise.
 
-- **With MEGA, everywhere.** Settings > Link MEGA, on each device. A free account used only for this is best: your password isn't kept, but the session stays on the device and can reach the whole account.
-- **With a folder, between computers.** Settings > Choose a folder, inside Google Drive, MEGAsync or Syncthing. Linux and Windows app only. With MEGAsync, pick the `Planner` folder at the root of your account and your phones will share it.
-- **With a file, by hand.** Settings > Export, then Import on the other device. The file is merged, nothing gets overwritten.
+- **With MEGA, everywhere.** Settings > Sync > Link MEGA, on each device. A free account used only for this is best: your password isn't kept, but the session stays on the device and can reach the whole account.
+- **With a folder, between computers.** Settings > Sync > Choose a folder, inside Google Drive, MEGAsync or Syncthing. Linux and Windows app only. With MEGAsync, pick the `Planner` folder at the root of your account and your phones will share it.
+- **With a file, by hand.** Settings > Backup > Export, then Import on the other device. The file is merged, nothing gets overwritten.
 
 Changed the same thing on two devices? Both changes are kept. If it is exactly the same field, the latest one wins.
 
@@ -80,3 +82,5 @@ cd pc && npm install && npm start # the desktop app
 ## Licence
 
 [MIT](LICENSE). Made by **Framana**. MEGA sync uses [megajs](https://github.com/qgustavor/mega), weather by [Open-Meteo](https://open-meteo.com/).
+
+Public holidays (`app/feries.js`) come from [date-holidays](https://github.com/commenthol/date-holidays), based on Wikipedia. That file is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
