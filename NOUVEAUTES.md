@@ -1,5 +1,9 @@
 # Nouveautés
 
+## 1.1.1
+
+- La météo prend la bonne ville. « Pau » donnait celle de Paulista, au Brésil. Les réglages affichent maintenant le pays, et tu peux écrire « Pau, Espagne » pour préciser.
+
 ## 1.1.0
 
 - Le planner se met à jour depuis ses réglages : **Vérifier**, puis **Installer**. Il télécharge la version, contrôle le fichier et redémarre. Rien ne se fait sans toi.

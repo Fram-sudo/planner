@@ -15,8 +15,12 @@ def faux(r):  # les vraies adresses de MEGA, donc la vraie politique de sécurit
     try:
         with urllib.request.urlopen(urllib.request.Request(u, data=q.post_data_buffer if q.method == 'POST' else None, method=q.method, headers={k: v for k, v in q.headers.items() if k in ('content-type', 'x-hashcash')})) as x: r.fulfill(status=x.status, headers=dict(x.headers), body=x.read())
     except urllib.error.HTTPError as x: r.fulfill(status=x.code, headers=dict(x.headers), body=x.read())
+PAU = [{'name': 'Paulista', 'country': 'Brésil', 'country_code': 'BR', 'admin1': 'Pernambouc', 'latitude': -7.94083, 'longitude': -34.87306, 'timezone': 'America/Recife', 'population': 342167, 'feature_code': 'PPL'},
+       {'name': 'Pau', 'country': 'France', 'country_code': 'FR', 'admin1': 'Nouvelle-Aquitaine', 'latitude': 43.31117, 'longitude': -0.35583, 'timezone': 'Europe/Paris', 'population': 82697, 'feature_code': 'PPLA2'},
+       {'name': 'Pau', 'country': 'Espagne', 'country_code': 'ES', 'admin1': 'Catalogne', 'latitude': 42.31607, 'longitude': 3.11621, 'timezone': 'Europe/Madrid', 'population': 446, 'feature_code': 'PPLA3'},
+       {'name': 'Pau', 'country': 'Philippines', 'country_code': 'PH', 'admin1': 'Luçon centrale', 'latitude': 15.0279, 'longitude': 120.7243, 'timezone': 'Asia/Manila', 'population': 2428, 'feature_code': 'PPL'}]  # la vraie réponse, Brésil en premier
 def meteo(r):
-    if 'geocoding' in r.request.url: return r.fulfill(json={'results': [{'latitude': 43.3, 'longitude': -.37, 'name': 'Pau'}]}, headers={'access-control-allow-origin': '*'})
+    if 'geocoding' in r.request.url: return r.fulfill(json={'results': PAU}, headers={'access-control-allow-origin': '*'})
     h = [time.strftime('%Y-%m-%dT%H:00', time.localtime(time.time() // 86400 * 86400 + i * 3600)) for i in range(72)]; j = [h[0][:10], h[25][:10]]
     r.fulfill(json={'current': {'temperature_2m': 6.6, 'weather_code': 1, 'apparent_temperature': 3.8, 'relative_humidity_2m': 86, 'wind_speed_10m': 12.4}, 'hourly': {'time': h, 'weather_code': [1] * 72, 'temperature_2m': [4] * 72, 'precipitation_probability': [0] * 72}, 'daily': {'time': j, 'weather_code': [1, 2], 'temperature_2m_max': [11, 12], 'temperature_2m_min': [4, 5], 'wind_speed_10m_max': [20, 10], 'precipitation_probability_max': [65, 20]}}, headers={'access-control-allow-origin': '*'})
 stat = lambda: json.load(urllib.request.urlopen(FM + '/stat'))
@@ -51,7 +55,8 @@ try:
         time.sleep(1); pc, d = app(1440, 860); d.goto(U); d.wait_for_selector('#porte'); d.wait_for_timeout(500); d.screenshot(path=S / 'bienvenue.png'); d.click('#bC'); d.wait_for_selector('#info', state='hidden')
         for q in ('Dentiste mardi 14h30', 'Courses', 'Réviser demain 18h'): d.fill('#q', q); d.press('#q', 'Enter')
         d.wait_for_timeout(1500); ok('seul sur le PC', 'Sur cet appareil' in d.inner_text('#syn') and stat()['demandes'] == 0); ok('météo', '7' in d.inner_text('#amb'), d.inner_text('#amb'))
-        d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages-seul.png'); d.click('[data-x=mega]'); d.wait_for_selector('#mE'); ok('mauvais mot de passe refusé', "n'est pas bon" in relie(d)); d.wait_for_timeout(500); d.click('#dA [data-x=close]'); calme(d); ok('PC relié', d.inner_text('#syn') == 'À jour', d.inner_text('#syn'))
+        ch = lambda q, z: d.evaluate("([l,q,z])=>{const v=APPLI.choisisVille(l,q,z);return v&&v.country}", [PAU, q, z]); ok('la bonne ville', [ch('Pau', 'Europe/Paris'), ch('pau, espagne', 'Europe/Paris'), ch('Paulista', 'Europe/Paris'), ch('Pau, Japon', 'Europe/Paris')] == ['France', 'Espagne', 'Brésil', None])
+        d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages-seul.png'); ok('pays affiché', 'Pau, France' in d.inner_text('#rg')); d.click('[data-x=mega]'); d.wait_for_selector('#mE'); ok('mauvais mot de passe refusé', "n'est pas bon" in relie(d)); d.wait_for_timeout(500); d.click('#dA [data-x=close]'); calme(d); ok('PC relié', d.inner_text('#syn') == 'À jour', d.inner_text('#syn'))
         ok('mot de passe pas gardé', 'motdepasse' not in d.evaluate("new Promise(r=>{const q=indexedDB.open('planner-appli');q.onsuccess=()=>{const g=q.result.transaction('divers').objectStore('divers').getAll();g.onsuccess=()=>r(JSON.stringify(g.result))}})"))
         # le téléphone arrive avec MEGA dès le premier écran
         mo, m = app(390, 844, has_touch=True); m.goto(U); m.wait_for_selector('#porte'); m.wait_for_timeout(300); m.screenshot(path=S / 'bienvenue-tel.png'); m.click('#bM'); relie(m); m.wait_for_selector('#info', state='hidden'); m.wait_for_timeout(300); ok('tel voit Courses', m.locator('.it:has-text("Courses")').count() == 1)
