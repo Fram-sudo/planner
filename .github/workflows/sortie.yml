@@ -51,7 +51,7 @@ jobs:
             test -s p/usr/share/icons/hicolor/48x48/apps/framana-planner.png
           done
       - name: Ouvre le logiciel pour de vrai
-        run: PHOTO=$PWD/linux.png xvfb-run -a -s "-screen 0 1400x900x24" pc/sortie/linux-unpacked/framana-planner --no-sandbox --essai
+        run: ESSAI_MAJ=1 PHOTO=$PWD/linux.png xvfb-run -a -s "-screen 0 1400x900x24" pc/sortie/linux-unpacked/framana-planner --no-sandbox --essai
       - uses: actions/upload-artifact@v7
         with: { name: linux, path: 'pc/sortie/Planner-linux.*', if-no-files-found: error }
       - uses: actions/upload-artifact@v7
@@ -72,7 +72,7 @@ jobs:
         working-directory: pc
       - name: Ouvre le logiciel pour de vrai
         run: |
-          $env:PHOTO = "$PWD\windows.png"
+          $env:PHOTO = "$PWD\windows.png"; $env:ESSAI_MAJ = "1"
           $p = Start-Process pc\sortie\win-unpacked\Planner.exe -ArgumentList '--essai' -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "essai raté : $($p.ExitCode)" }
       - uses: actions/upload-artifact@v7
@@ -144,4 +144,5 @@ jobs:
           V=$(node -p "require('./package.json').version")
           awk -v v="## $V" '$0==v{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.md
           mapfile -t F < <(find colis -type f -name 'Planner-*')
-          gh release create "v$V" "${F[@]}" --target "$GITHUB_SHA" --title "Planner $V" --notes-file notes.md
+          node -e 'const fs=require("fs"),c=require("crypto"),[v,...f]=process.argv.slice(1);fs.writeFileSync("version.json",JSON.stringify({tag_name:"v"+v,body:fs.readFileSync("notes.md","utf8"),assets:f.map(x=>{const b=fs.readFileSync(x),name=x.split("/").pop();return{name,size:b.length,digest:"sha256:"+c.createHash("sha256").update(b).digest("hex"),browser_download_url:`https://github.com/${process.env.GITHUB_REPOSITORY}/releases/download/v${v}/${name}`}})}))' "$V" "${F[@]}"
+          gh release create "v$V" "${F[@]}" version.json --target "$GITHUB_SHA" --title "Planner $V" --notes-file notes.md

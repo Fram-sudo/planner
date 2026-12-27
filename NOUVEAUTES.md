@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.5.1
+
+- **La mise à jour du logiciel PC est plus solide.** Si le téléchargement se fige ou se coupe, elle reprend toute seule là où elle en était. Si l'installation rate, elle garde le fichier pour l'essai suivant.
+- Elle te dit ce qui bloque : GitHub injoignable, une fenêtre de mot de passe qui attend, ou un autre logiciel en train d'installer quelque chose.
+- Elle marche aussi quand GitHub limite les vérifications, ce qui arrive sur une connexion partagée.
+
 ## 1.5.0
 
 - **Un rdv peut durer toute la journée.** Un interrupteur remplace les heures de début et de fin. Tu peux aussi l'écrire : « Formation demain toute la journée ».
