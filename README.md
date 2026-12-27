@@ -115,7 +115,7 @@ Au départ, tout reste sur ton appareil. Pour retrouver ton planner ailleurs, tu
 
 ### Avec MEGA, partout
 
-Dans **Réglages > Synchronisation > MEGA**, entre ton compte. Fais pareil sur tes autres appareils et c'est fini. Quelques secondes après une modif, elle part. Les autres appareils la prennent dans la minute, ou dès que tu les ouvres.
+Dans **Réglages > Synchronisation > MEGA**, entre ton compte. Fais pareil sur tes autres appareils et c'est fini. Tout tient dans un seul fichier, `Planner/planner.json.gz`, que tous tes appareils lisent et mettent à jour. Quelques secondes après une modif, elle part. Les autres appareils la prennent dans la minute, ou dès que tu les ouvres.
 
 Prends plutôt [un compte MEGA gratuit](https://mega.nz/register) juste pour ça. Ton mot de passe n'est pas gardé, mais la session reste sur l'appareil et elle donne accès à tout le compte.
 

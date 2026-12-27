@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.6.0
+
+- **Un seul fichier pour tout ton planner.** `Planner/planner.json.gz`, lu et mis à jour par tous tes appareils. Les anciens fichiers sont repris dedans, puis effacés de MEGA.
+- Mets tous tes appareils à jour : une version plus ancienne ne sait pas lire ce fichier.
+
 ## 1.5.3
 
 - **MEGA : la synchro voit enfin les derniers fichiers.** MEGA donne une liste qui peut dater, et le planner ne demandait pas ce qui avait changé depuis. Du coup il renvoyait son fichier à chaque essai, n'effaçait pas les anciens, et finissait par dire « Nuage injoignable ».

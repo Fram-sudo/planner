@@ -15,7 +15,7 @@
   // ---- état en mémoire, abonnements, autres onglets
   // un document : { p, v, vv, t, h, sale, av } ; av = version d'avant les changements pas encore numérotés
   const D = new Map(), abos = [], suivis = [];
-  let moi = null, nuage = null, N = null, gen = 0, envoye = 0, vus = {}, appareils = {}, etat = 'seul', derniere = 0, depot = '', pb = '', envoiLe = 0;
+  let moi = null, nuage = null, N = null, gen = 0, fait = null, vus = {}, appareils = {}, etat = 'seul', derniere = 0, pb = '', envoiLe = 0;
   const canal = 'BroadcastChannel' in self ? new BroadcastChannel('planner-appli') : null, crie = () => canal && canal.postMessage('maj');
   const snap = c => ({ docs: [...D.values()].filter(d => d.v !== null && d.p.startsWith(c + '/')).map(d => ({ id: d.p.slice(c.length + 1), data: () => d.v })), metadata: { fromCache: false } });
   const previens = l => { const cs = new Set(l.map(x => x.slice(0, x.lastIndexOf('/')))); for (const [c, f] of abos) if (cs.has(c)) f(snap(c)); };
@@ -24,7 +24,7 @@
   const recharge = async () => {
     const l = await p((await ouvre()).transaction('docs').objectStore('docs').getAll()), chg = []; for (const d of l) { const o = D.get(d.p); if (!o || !pareil(o, d)) { D.set(d.p, d); if (!o || !pareil(o.v, d.v)) chg.push(d.p); } }
     moi = await divers('moi') || null; const n = await divers('nuage') || null; if (!pareil(n, nuage)) { nuage = n; N = n && NUAGES.ouvre(n); }
-    gen = await divers('gen') || 0; envoye = await divers('envoye') ?? -1; vus = await divers('vus') || {}; appareils = await divers('appareils') || {}; derniere = await divers('derniere') || 0; depot = await divers('depot') || '';
+    gen = await divers('gen') || 0; fait = await divers('fait') || null; vus = await divers('vus') || {}; appareils = await divers('appareils') || {}; derniere = await divers('derniere') || 0;
     if (chg.length) previens(chg); dit(etat);
   };
   if (canal) canal.onmessage = e => { if (e.data === 'parti') location.reload(); else tour1(recharge); };
@@ -56,29 +56,42 @@
   const GRAVE = { session: 'refus', identifiants: 'refus', dossier: 'dossier', plein: 'plein', bloque: 'refus' };
   function sync() {
     if (!nuage) return Promise.resolve(); if (cours) { encore = true; return cours; }
-    const f = () => tour().catch(e => { console.warn('synchro', e); pb = navigator.onLine === false ? '' : e && e.code === 'absent' ? T("Le fichier d'un autre appareil est introuvable. Ouvre le planner sur cet appareil-là, il le renverra.", "Another device's file can't be found. Open the planner on that device and it will send it again.") : e && e.detail || ''; dit(GRAVE[e && e.code] || (navigator.onLine === false ? 'horsligne' : 'injoignable')); recul = Math.min(recul ? recul * 2 : 5000, 300000); if (!document.hidden) bientot(recul); });
+    const f = () => tour().catch(e => { console.warn('synchro', e); pb = navigator.onLine === false ? '' : e && e.detail || ''; dit(GRAVE[e && e.code] || (navigator.onLine === false ? 'horsligne' : 'injoignable')); recul = Math.min(recul ? recul * 2 : 5000, 300000); if (!document.hidden) bientot(recul); });
     return cours = (navigator.locks ? navigator.locks.request('planner-synchro', f) : f()).finally(() => { cours = null; if (encore) { encore = false; bientot(200); } });
   }
-  async function tour(bis) {
+  // vrai si le fichier contient déjà tout ce qu'il y a ici
+  const complet = docs => { for (const d of D.values()) { if (LOCAL.test(d.p) || !d.sale && !Object.keys(d.vv).length) continue; const r = docs.get(d.p); if (d.sale || !r || !pareil(r.vv, d.vv) || !pareil(r.v, d.v)) return false; } return true; };
+  /* Un tour : lire le fichier s'il a changé, fusionner avec ce qu'il y a ici, le réécrire seulement s'il lui manque quelque chose.
+     fait = { sig, g } : ce fichier-là contient tout ce qu'il y avait ici au numéro g. */
+  const echecs = {}; async function tour(bis) {
     await tour1(recharge); if (!N) throw Object.assign(new Error('nuage inconnu'), { code: 'dossier' }); if (nuage.type === 'mega' && navigator.onLine === false) return dit('horsligne'); dit('encours');
-    const n0 = nuage, l = await N.lister(), mien = 'planner-' + moi.id + '.json.gz'; let rate = null;
-    for (const f of l) { if (f.nom === mien || vus[f.nom] === f.sig) continue; let u; try { u = await f.lire(); } catch (e) { rate = e; continue; }
-      let r = null; try { r = lis(await NUAGES.deballe(u)); } catch {} if (n0 !== nuage) return; const plus = { vus: vus = { ...vus, [f.nom]: f.sig } };
-      if (!r) { console.warn('fichier illisible', f.nom); if (nuage.type === 'mega') await tour1(() => ecrit([], plus)); else delete vus[f.nom]; continue; } // dans un dossier, il est peut-être encore en train d'arriver
-      if (r.id && r.id !== moi.id) plus.appareils = appareils = { ...appareils, [r.id]: { nom: r.nom, le: r.le } }; await accueille(r.docs, plus); }
-    const { texte, g } = await monFichier(), la = l.some(f => f.nom === mien) && (!N.range || await N.range(mien, depot));
-    // retenu tout de suite : si la suite rate, le prochain essai ne renvoie pas le même fichier
-    if (g !== envoye || !la && (nuage.type !== 'mega' || Date.now() - envoiLe > 6e5)) { const x = await N.ecrire(mien, await NUAGES.emballe(texte), depot); envoiLe = Date.now(); if (n0 !== nuage) return; envoye = g; depot = nuage.type === 'mega' ? x : ''; await tour1(() => ecrit([], { envoye, depot })); }
-    if (rate && rate.code === 'absent' && !bis) return tour(true); // l'autre appareil vient peut-être de le remplacer
-    if (rate) throw rate; recul = 0; pb = ''; derniere = Date.now(); await tour1(() => ecrit([], { envoye, derniere })); dit('ajour'); if (attente()) bientot(500);
+    const n0 = nuage, l = await N.lister(); let un = l.find(f => f.nom === NUAGES.UN), manque = false;
+    for (const f of l) { if (f.vieux || vus[f.cle] === f.sig) continue; const essais = f.cle + ' ' + f.sig; let r = null;
+      try { const u = await f.lire(); try { r = lis(await NUAGES.deballe(u)); } catch {}
+        if (!r) { console.warn('fichier illisible', f.nom); if (nuage.type !== 'mega') throw Object.assign(new Error('illisible'), { detail: f.nom }); } } // dans un dossier, il est peut-être encore en train d'arriver
+      catch (e) {
+        if (n0 !== nuage) return;
+        if (e.code === 'absent') { if (!bis) return tour(true); if (f === un) un = null; continue; } // remplacé entre-temps : on relit la liste
+        if ((echecs[essais] = (echecs[essais] || 0) + 1) < 5) throw e; console.warn('fichier abandonné', f.nom, e); // abîmé pour de bon : les appareils ont tout chez eux, on le refait
+      }
+      if (n0 !== nuage) return; const plus = { vus: vus = { ...vus, [f.cle]: f.sig } };
+      if (r) { if (r.id && r.id !== moi.id) plus.appareils = appareils = { ...appareils, [r.id]: { nom: r.nom, le: r.le } }; await accueille(r.docs, plus); }
+      if (f === un) { if (r && complet(r.docs)) { if (fait) fait = { sig: f.sig, g: gen }; } else manque = true; } }
+    const { texte, g } = await monFichier();
+    if (un && fait && fait.sig === un.sig && fait.g === g) { if (N.range && l.length > 1) await N.range(un.sig); }
+    else if (manque || !fait || fait.g !== g || Date.now() - envoiLe > 6e5) { // sinon la liste retarde : on ne renvoie pas la même chose en boucle
+      const avant = fait && fait.sig; await tour1(() => ecrit([], { fait: null })); const x = await N.ecrire(NUAGES.UN, await NUAGES.emballe(texte), nuage.type === 'mega' ? avant : ''); if (n0 !== nuage) return;
+      envoiLe = Date.now(); fait = { sig: x || '', g }; if (x) vus = { ...vus, [x]: x }; }
+    vus = Object.fromEntries(Object.entries(vus).filter(([k]) => l.some(f => f.cle === k) || fait && k === fait.sig));
+    recul = 0; pb = ''; derniere = Date.now(); await tour1(() => ecrit([], { fait, vus, derniere })); dit('ajour'); if (attente()) bientot(500);
   }
   addEventListener('online', () => { recul = 0; bientot(500); }); addEventListener('offline', () => nuage && nuage.type === 'mega' && dit('horsligne'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (attente()) sync(); } else { recul = 0; bientot(200); } }); addEventListener('focus', () => { if (Date.now() - derniere > 8000) bientot(400); });
   setInterval(() => { if (!document.hidden && etat === 'ajour' && Date.now() - derniere > (nuage.type === 'mega' ? 45000 : 15000)) sync(); }, 5000);
   if (self.PC) self.PC.dossier.surveille(() => nuage && nuage.type === 'dossier' && bientot(1200));
 
-  const relie = n => tour1(async () => { nuage = n; N = NUAGES.ouvre(n); vus = {}; appareils = {}; envoye = -1; derniere = 0; depot = pb = ''; await ecrit([], { nuage: n, vus, appareils, envoye, derniere, depot }); crie(); dit('encours'); });
-  const delie = async () => { const a = N; clearTimeout(mt); await tour1(async () => { nuage = N = null; await ecrit([], { nuage: null, vus: {}, appareils: {}, envoye: -1, derniere: 0, depot: '' }); crie(); dit('seul'); }); if (a) await a.ferme().catch(() => {}); };
+  const relie = n => tour1(async () => { nuage = n; N = NUAGES.ouvre(n); vus = {}; appareils = {}; fait = null; derniere = 0; pb = ''; await ecrit([], { nuage: n, vus, appareils, fait, derniere }); crie(); dit('encours'); });
+  const delie = async () => { const a = N; clearTimeout(mt); await tour1(async () => { nuage = N = null; await ecrit([], { nuage: null, vus: {}, appareils: {}, fait: null, derniere: 0 }); crie(); dit('seul'); }); if (a) await a.ferme().catch(() => {}); };
 
   // ---- météo : Open-Meteo, sans compte ni clé
   const W = c => c === 0 ? 'clear' : c === 1 ? 'mostly_clear' : c === 2 ? 'partly_cloudy' : c === 3 ? 'cloudy' : c <= 48 ? 'fog' : c <= 57 ? 'drizzle' : c <= 63 ? 'rain' : c === 65 ? 'heavy_rain' : c <= 67 ? 'sleet' : c <= 77 ? 'snow' : c <= 81 ? 'showers' : c === 82 ? 'heavy_rain' : c <= 86 ? 'snow' : 'thunderstorm';

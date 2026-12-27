@@ -1,6 +1,6 @@
 // Le dossier synchronisé : lire et écrire les fichiers du planner, et rien d'autre.
 const fs = require('node:fs'), fsp = fs.promises, path = require('node:path');
-const NOM = /^planner-[^/\\:*?"<>|\0]{1,120}\.json(\.gz)?$/, bon = n => { if (typeof n !== 'string' || !NOM.test(n)) throw new Error('nom de fichier refusé'); return n; };
+const NOM = /^planner[^/\\:*?"<>|\0]{0,120}\.json(\.gz)?$/, bon = n => { if (typeof n !== 'string' || !NOM.test(n)) throw new Error('nom de fichier refusé'); return n; };
 module.exports = {
   async lister(d) {
     let l; try { l = await fsp.readdir(d, { withFileTypes: true }); } catch { return null; }

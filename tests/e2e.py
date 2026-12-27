@@ -47,7 +47,7 @@ try:
         b = p.chromium.launch()
         def app(w, h, **k):
             c = b.new_context(viewport=dict(width=w, height=h), timezone_id='Europe/Paris', locale='fr-FR', accept_downloads=True, **k); c.route('**/*open-meteo.com/**', meteo); c.route('**/*.mega.co.nz/**', faux); g = c.new_page()
-            g.on('pageerror', lambda e: rates.append(str(e)) or print('ERREUR', e)); g.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_INTERNET', '402')) and (rates.append(m.text) or print('CONSOLE', m.text[:300]))); return c, g
+            g.on('pageerror', lambda e: rates.append(str(e)) or print('ERREUR', e)); g.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('ERR_INTERNET', '402', '404')) and (rates.append(m.text) or print('CONSOLE', m.text[:300]))); return c, g
         def relie(g):
             g.fill('#mE', 'essai@planner.test'); g.fill('#mP', 'faux'); g.click('#porte .go'); libre(g); mauvais = g.inner_text('.er')
             g.fill('#mP', 'motdepasse'); g.click('#porte .go'); g.wait_for_selector('#mL:not([hidden])', timeout=60000); libre(g); g.screenshot(path=S / 'mega.png'); g.fill('#mC', '123456'); g.click('#porte .go'); g.wait_for_selector('#porte', state='detached', timeout=60000); return mauvais
@@ -65,17 +65,22 @@ try:
         mo, m = app(390, 844, has_touch=True); m.goto(U); m.wait_for_selector('#porte'); m.wait_for_timeout(300); m.screenshot(path=S / 'bienvenue-tel.png'); m.click('#bM'); relie(m); m.wait_for_selector('#info', state='hidden'); m.wait_for_timeout(300); ok('tel voit Courses', m.locator('.it:has-text("Courses")').count() == 1)
         m.evaluate('navigator.serviceWorker.ready.then(()=>1)'); m.wait_for_timeout(1000)
         # au repos : aucun envoi en trop
-        synchro(d, m); a = stat(); synchro(d, m); z = stat(); ok('au repos, rien ne part', a['ecritures'] == z['ecritures'] and a['lectures'] == z['lectures'], str(z)); ok('un fichier par appareil', z['noeuds'] == 3, str(z['noeuds']))
-        # ce que laissait la 1.5.1 : des doublons renommés (1) par MEGAsync, et sans l'empreinte qu'il exige pour les descendre
+        synchro(d, m); a = stat(); synchro(d, m); z = stat(); ok('au repos, rien ne part', a['ecritures'] == z['ecritures'] and a['lectures'] == z['lectures'], str(z)); ok('un seul fichier pour les deux', z['noeuds'] == 2, str(z['noeuds']))
+        # ce que laissaient les versions d'avant : un fichier par appareil, avec des doublons (1), et sans l'empreinte que MEGAsync exige
         nuage = lambda g, f: g.evaluate("""async f => { const n = await new Promise(r => { const q = indexedDB.open('planner-appli'); q.onsuccess = () => { const g = q.result.transaction('divers').objectStore('divers').get('nuage'); g.onsuccess = () => r(g.result); } });
-          const s = mega.Storage.fromJSON({ ...n.session, options: { keepalive: false } }); await s.reload(true); const l = Object.values(s.files).filter(x => !x.directory); if (f) { await new Promise(r => setTimeout(r, 1200)); for (const x of [...l]) { const u = await x.downloadBuffer({}), v = 'planner-' + x.name.split(/[-.]/)[1] + '.json'; for (const k of ['.gz', '(1).gz', '(2).gz']) await x.parent.upload({ name: v + k, size: u.length }, u).complete; } return; } return Promise.all(l.map(async x => { const u = new Uint8Array(await x.downloadBuffer({})); return [x.name, x.attributes.c || '', self.NUAGES.empreinte ? NUAGES.empreinte(u).slice(0, 21) : '?']; })); }""", f)
+          const s = mega.Storage.fromJSON({ ...n.session, options: { keepalive: false } }); await s.reload(true); const l = Object.values(s.files).filter(x => !x.directory); if (f) { await new Promise(r => setTimeout(r, 1200)); for (const x of [...l]) { const u = await x.downloadBuffer({}), v = 'planner-2g05vsnfzf'; for (const k of ['.json.gz', '.json(1).gz', '-my67ehmi.json.gz', '-my67ei5y.json.gz']) await x.parent.upload({ name: v + k, size: u.length }, k.includes('ei5y') ? new Uint8Array(u.length) : u.slice()).complete; await x.parent.upload({ name: 'planner-2026-12-27.json', size: u.length }, u.slice()).complete; } return; } return Promise.all(l.map(async x => { const u = new Uint8Array(await x.downloadBuffer({})); return [x.name, x.attributes.c || '', self.NUAGES.empreinte ? NUAGES.empreinte(u).slice(0, 21) : '?']; })); }""", f)
         vu = nuage; nuage = lambda g, f: (urllib.request.urlopen(FM + '/photo'), vu(g, f))[1]
         etat = lambda g: g.evaluate('APPLI.etat().e'); noms = lambda: sorted(x[0] for x in nuage(d, False))
-        nuage(d, True); synchro(d, m); ok('les vieux doublons (1) sont rangés', len(noms()) == 2 and not any('(' in x for x in noms()), str(noms())); a = stat(); synchro(d, m); ok('et rien ne repart en boucle', stat()['ecritures'] == a['ecritures'] and stat()['noeuds'] == 3, str(stat()))
-        ok('chaque fichier a son empreinte', all(c and c.startswith(e) for _, c, e in nuage(d, False)), str(nuage(d, False)))
+        nuage(d, True); synchro(d, m); ok('un seul fichier, et la sauvegarde faite à la main reste', noms() == ['planner-2026-12-27.json', 'planner.json.gz'], str(noms())); a = stat(); synchro(d, m); ok('et rien ne repart en boucle', stat()['ecritures'] == a['ecritures'] and stat()['noeuds'] == 3, str(stat()))
+        for k in range(3):
+            for g, q in ((d, 'Deux A%d' % k), (m, 'Deux B%d' % k)): g.fill('#q', q); g.press('#q', 'Enter')
+            for g in (d, m): g.evaluate('void APPLI.sync()')
+            d.wait_for_timeout(700)
+        d.wait_for_timeout(1500); synchro(d, m); synchro(d, m); ok('les deux écrivent en même temps : rien de perdu', all(g.locator('.it:has-text("Deux %s%d")' % (c, k)).count() == 1 for g in (d, m) for c in 'AB' for k in range(3)) and noms() == ['planner-2026-12-27.json', 'planner.json.gz'], str(noms()))
+        ok('le fichier a son empreinte', all(c and c.startswith(e) for n, c, e in nuage(d, False) if n == 'planner.json.gz'), str(nuage(d, False)))
         d.fill('#q', 'Pain'); d.press('#q', 'Enter'); d.wait_for_timeout(300); d.evaluate('APPLI.sync()'); calme(d); urllib.request.urlopen(FM + '/perdu'); m.evaluate('APPLI.sync()'); m.wait_for_timeout(2500); a = stat()['ecritures']
         for _ in range(3): m.evaluate('APPLI.sync()'); m.wait_for_timeout(1200)
-        ok('un fichier introuvable ne demande pas de se reconnecter', etat(m) == 'injoignable', etat(m) + ' ' + str(m.evaluate('APPLI.etat().pb'))); ok("et l'appareil ne renvoie pas le sien en boucle", stat()['ecritures'] == a, '%s puis %s' % (a, stat()['ecritures']))
+        ok('un fichier introuvable ne demande pas de se reconnecter', etat(m) == 'ajour', etat(m) + ' ' + str(m.evaluate('APPLI.etat().pb'))); ok("et l'appareil ne renvoie pas le sien en boucle", stat()['ecritures'] == a, '%s puis %s' % (a, stat()['ecritures']))
         d.fill('#q', 'Lait'); d.press('#q', 'Enter'); d.wait_for_timeout(300); synchro(d, m); m.wait_for_timeout(300); ok('puis tout se retrouve', m.locator('.it:has-text("Pain")').count() == 1 and m.locator('.it:has-text("Lait")').count() == 1)
         # le tel perd le réseau, redémarre, travaille ; pendant ce temps le PC touche aux mêmes choses
         mo.set_offline(True); m.reload(); m.wait_for_timeout(1500); ok('tel relancé hors ligne', m.locator('.it:has-text("Courses")').count() == 1 and m.evaluate("document.fonts.check('500 16px Rubik')"))
@@ -121,7 +126,7 @@ try:
         json.dump({'app': 'planner-2027', 'v': 1, 'le': '2026-12-27T10:00:00Z', 'docs': {f'items/z{i}': dict(title=f'Tâche {i}', date='2027-02-%02d' % (i % 28 + 1), time='', kind='task', cat='perso', end='', fin='', rep='', until='', note='', lieu='', al='') for i in range(400)}}, open('/tmp/planner-v1.json', 'w'))
         importe(d, '/tmp/planner-v1.json', 'fusionne'); synchro(d, m); n = m.evaluate("new Promise(r=>{const q=indexedDB.open('planner-appli');q.onsuccess=()=>{const g=q.result.transaction('docs').objectStore('docs').count();g.onsuccess=()=>r(g.result)}})"); ok('400 tâches de l\'ancien format sur le tel', n > 400, str(n))
         # session expirée, puis arrêt
-        urllib.request.urlopen(FM + '/expire'); d.evaluate('APPLI.sync()'); d.wait_for_timeout(3500); ok('session expirée signalée', 'reconnecter' in d.inner_text('#syn'), d.inner_text('#syn'))
+        urllib.request.urlopen(FM + '/expire'); d.evaluate('APPLI.sync()'); d.wait_for_function("APPLI.etat().e==='refus'", timeout=30000); d.wait_for_timeout(300); ok('session expirée signalée', 'reconnecter' in d.inner_text('#syn'), d.inner_text('#syn'))
         m.click('#reg'); m.wait_for_timeout(200); page(m, 'sync'); m.click('[data-x=delie]'); oui(m); m.wait_for_timeout(800); ok('synchro arrêtée, données gardées', 'Sur cet appareil' in m.inner_text('#se')); m.screenshot(path=S / 'reglages-tel.png')
         # anglais
         m.evaluate("localStorage.setItem('planner27lang','en')"); en, e = app(390, 844); e.add_init_script("localStorage.setItem('planner27lang','en')"); e.goto(U); e.wait_for_selector('#porte'); ok('anglais', 'Start a planner' in e.inner_text('#porte')); e.click('#bC'); e.wait_for_selector('#q'); e.click('#reg'); e.wait_for_timeout(300); print(e.inner_text('#rm')[:400]); e.screenshot(path=S / 'en.png')

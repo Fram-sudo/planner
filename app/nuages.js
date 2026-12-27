@@ -1,9 +1,10 @@
 /* Les endroits où ranger les fichiers. Chacun sait faire deux choses :
-     lister()          -> [{ nom, sig, lire() }]   sig change dès que le fichier change
+     lister()          -> [{ nom, cle, sig, lire() }]   sig change dès que le fichier change
      ecrire(nom, octets)
+   Tout le planner tient dans un seul fichier, planner.json.gz, que tous les appareils lisent et mettent à jour.
    MEGA marche partout. Le dossier (MEGAsync, Google Drive, Syncthing, clé USB...) demande le logiciel PC. */
 (() => {
-  const NOM = /^planner-.{1,120}\.json(\.gz)?$/;
+  const UN = 'planner.json.gz', NOM = /^planner.{0,120}\.json(\.gz)?$/;
 
   // ---- compression
   const flux = async (u, T) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new T('gzip'))).arrayBuffer());
@@ -16,7 +17,7 @@
   const delai = (p, ms = 45000) => { let t; return Promise.race([p, new Promise((_, non) => { t = setTimeout(() => non(new Error('délai dépassé')), ms); })]).finally(() => clearTimeout(t)); };
   // les codes d'erreur de MEGA qui demandent une action
   // -9 veut dire "mauvais mot de passe" pendant la connexion, et "fichier introuvable" le reste du temps
-  const code = (e, entre) => { const n = +(/\((-\d+)\)/.exec(e && e.message || '') || [])[1]; return n === -15 ? 'session' : n === -26 ? 'code2' : n === -5 ? 'code2faux' : /invalid credentials/.test(e && e.message) ? 'identifiants' : n === -9 ? entre ? 'identifiants' : 'absent' : n === -16 ? 'bloque' : n === -4 || n === -6 ? 'trop' : n === -17 || n === -24 ? 'plein' : n === -13 ? 'confirme' : ''; };
+  const code = (e, entre) => { const n = +(/\((-\d+)\)/.exec(e && e.message || '') || [])[1]; return n === -15 ? 'session' : n === -26 ? 'code2' : n === -5 ? 'code2faux' : /invalid credentials/.test(e && e.message) ? 'identifiants' : n === -9 || /returned a 404/.test(e && e.message) ? entre ? 'identifiants' : 'absent' : n === -16 ? 'bloque' : n === -4 || n === -6 ? 'trop' : n === -17 || n === -24 ? 'plein' : n === -13 ? 'confirme' : ''; };
   const traduis = (e, entre) => { const m = String(e && e.message || e), n = /\((-\d+)\)/.exec(m); return Object.assign(new Error(m), { code: code(e, entre), detail: n ? 'MEGA ' + n[1] : m.slice(0, 80) }); };
 
   // l'empreinte que MEGAsync exige pour descendre un fichier sur un PC : quatre CRC32, puis la date. Même calcul que filefingerprint.cpp dans le SDK de MEGA
@@ -41,9 +42,8 @@
       return { key: j.key, sid: j.sid, name: j.name, user: j.user }; // le mot de passe n'est gardé nulle part
     } catch (e) { throw traduis(e, true); }
   }
-  // Sur MEGA, chaque envoi a son propre nom : planner-<appareil>-<moment>.json.gz. Deux fichiers du même nom, même une seconde, et MEGAsync en renomme un en (1).
-  // Pour le reste du planner, il n'y a toujours qu'un fichier par appareil : le plus récent. Les noms d'avant et les (1) sont lus aussi.
-  const VARIANTE = /^planner-([^-.() ]{1,60})(?:-([0-9a-z]+))?(?: ?\(\d+\))?\.json(?: ?\(\d+\))?(?:\.gz)?(?: ?\(\d+\))?$/;
+  // Les fichiers rangés par le planner : le fichier unique, ses doublons (1), et ceux des versions d'avant, un par appareil. Tout ce qui n'est pas planner.json.gz est lu puis effacé.
+  const VARIANTE = /^planner(?:-([0-9a-z]{8,14})(?:-([0-9a-z]{6,10}))?)?(?: ?\(\d+\))?\.json(?: ?\(\d+\))?\.gz(?: ?\(\d+\))?$/;
   function MEGA(session) {
     const DOSSIER = 'Planner'; let ou = null, miens = [];
     // MEGA donne une photo du compte qui peut dater, avec un repère (sn). Il faut ensuite demander tout ce qui a changé depuis ce repère, sinon on ne voit ni les fichiers récents ni ceux qui ont été effacés.
@@ -71,20 +71,24 @@
         try {
           // MEGA dit parfois qu'une session toute neuve n'existe pas : un deuxième essai avant de demander le mot de passe
           const { s, dossiers: d, fichiers } = await ouvre().catch(async e => { if (code(e) !== 'session') throw e; await new Promise(r => setTimeout(r, 1500)); return ouvre(); });
-          ou = d[0] || await delai(s.root.mkdir(DOSSIER)); const m = new Map(); miens = [];
-          for (const f of fichiers) { const x = f.name && VARIANTE.exec(f.name); if (!x) continue; const o = { f, nom: 'planner-' + x[1] + '.json.gz', t: f.timestamp || 0, n: parseInt(x[2] || '0', 36) }, a = m.get(o.nom); miens.push(o); if (!a || o.t > a.t || o.t === a.t && o.n >= a.n) m.set(o.nom, o); }
-          return [...m.values()].map(({ f, nom }) => ({ nom, sig: f.nodeId, lire: async () => { try { return new Uint8Array(await delai(f.downloadBuffer({}))); } catch (e) { throw traduis(e); } } }));
+          ou = d[0] || await delai(s.root.mkdir(DOSSIER)); const der = new Map(); miens = [];
+          for (const f of fichiers) { const x = f.name && VARIANTE.exec(f.name); if (!x) continue; const o = { f, id: f.name === UN ? UN : x[1] || f.nodeId, t: f.timestamp || 0, n: parseInt(x[2] || '0', 36) }, a = der.get(o.id); miens.push(o); if (!a || o.t > a.t || o.t === a.t && o.n >= a.n) der.set(o.id, o); }
+          // plusieurs copies du même appareil : la dernière contient déjà les autres
+          return miens.map(o => ({ nom: o.id === UN && der.get(UN) === o ? UN : o.f.name + ' ' + o.f.nodeId, cle: o.f.nodeId, sig: o.f.nodeId, vieux: o.id !== UN && der.get(o.id) !== o, lire: async () => { try { return new Uint8Array(await delai(o.f.downloadBuffer({}))); } catch (e) { throw traduis(e); } } }));
         } catch (e) { throw traduis(e); }
       },
-      // efface les autres copies de cet appareil, si celle qu'il a envoyée en dernier est bien là
-      async range(nom, garde) { const l = miens.filter(x => x.nom === nom); if (!l.some(x => x.f.nodeId === garde)) return false; for (const v of l) if (v.f.nodeId !== garde) await delai(v.f.delete(true)).catch(e => console.warn('ancienne copie', e)); return true; },
-      async ecrire(nom, octets, ancien) { // le nouveau fichier d'abord, l'ancien seulement après. ancien : son dernier envoi, effacé même s'il manque dans la liste
-        try {
-          const f = await delai(ou.upload({ name: nom.replace('.json', '-' + Date.now().toString(36) + '.json'), size: octets.length, attributes: { c: empreinte(octets) } }, octets).complete, 120000);
-          for (const v of miens.filter(x => x.nom === nom && x.f.nodeId !== f.nodeId)) await delai(v.f.delete(true)).catch(e => console.warn('ancienne copie', e));
-          if (ancien && ancien !== f.nodeId && !miens.some(x => x.f.nodeId === ancien)) await delai(ou.api.request({ a: 'd', n: ancien })).catch(() => {}); // déjà parti, le plus souvent
-          return f.nodeId;
-        } catch (e) { throw traduis(e); }
+      // ne laisse que ce fichier-là
+      async range(garde) { for (const v of miens) if (v.f.nodeId !== garde) await delai(v.f.delete(true)).catch(e => console.warn('ancienne copie', e)); },
+      // MEGA ne modifie pas un fichier sur place. Le contenu monte d'abord ; au moment de lui donner son nom, l'ancien laisse la place. Jamais deux fichiers du même nom, sinon MEGAsync en renomme un en (1).
+      // Si ça coupe entre les deux, rien n'est perdu : chaque appareil a tout le planner chez lui et le renvoie.
+      async ecrire(nom, octets, ancien) {
+        const api = ou.api, demande = api.request, vieux = new Set([...miens.map(x => x.f.nodeId), ...(ancien ? [ancien] : [])]);
+        api.request = function (j, suite, ...x) {
+          if (j.a !== 'p') return demande.call(this, j, suite, ...x); delete api.request;
+          (async () => { for (const n of vieux) await delai(demande.call(this, { a: 'd', n })).catch(() => {}); })().then(() => demande.call(this, j, suite, ...x)); // une erreur ici : il était déjà parti
+        };
+        try { return (await delai(ou.upload({ name: nom, size: octets.length, attributes: { c: empreinte(octets) } }, octets).complete, 120000)).nodeId; }
+        catch (e) { throw traduis(e); } finally { delete api.request; }
       },
       async ferme() { try { const { Storage } = await mega(); await delai(Storage.fromJSON({ ...session, options: { keepalive: false } }).close(), 8000); } catch (e) { console.warn('fermeture', e); } },
     };
@@ -92,9 +96,9 @@
 
   // ---- dossier du PC
   const DOSSIER = () => ({
-    async lister() { const l = await self.PC.dossier.lister(); if (!l) throw Object.assign(new Error('dossier introuvable'), { code: 'dossier' }); return l.filter(f => NOM.test(f.nom)).map(f => ({ ...f, lire: () => self.PC.dossier.lire(f.nom).then(u => new Uint8Array(u)) })); },
+    async lister() { const l = await self.PC.dossier.lister(); if (!l) throw Object.assign(new Error('dossier introuvable'), { code: 'dossier' }); return l.filter(f => NOM.test(f.nom)).map(f => ({ ...f, cle: f.nom, lire: () => self.PC.dossier.lire(f.nom).then(u => new Uint8Array(u)) })); },
     ecrire: (nom, u) => self.PC.dossier.ecrire(nom, u), ferme: () => self.PC.dossier.oublier(),
   });
 
-  self.NUAGES = { emballe, deballe, empreinte, connecte, ouvre: n => n.type === 'mega' ? MEGA(n.session) : n.type === 'dossier' && self.PC ? DOSSIER() : null };
+  self.NUAGES = { UN, emballe, deballe, empreinte, connecte, ouvre: n => n.type === 'mega' ? MEGA(n.session) : n.type === 'dossier' && self.PC ? DOSSIER() : null };
 })();
