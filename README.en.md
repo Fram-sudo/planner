@@ -30,7 +30,7 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 - **Write the way you talk.** The quick-add line understands French phrases such as "Dentiste mardi 14h30".
 - **Week, month, year.** Drag an event to move it.
 - **Notes** with checkboxes, bold and headings.
-- **Your own menus.** Types, areas, repeats, reminders: add yours, remove the others.
+- **Your own menus.** Types, areas, repeats, reminders: add yours, remove the others, with any colour and icon you like.
 - **Nothing goes by mistake.** Deleting takes two confirmations, and the bin keeps everything for 30 days.
 - **Habits and goals**, with a review at the end of the week.
 - **Your country's public holidays.** They follow your city, with 207 countries and territories to pick from. You can use two at once.

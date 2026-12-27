@@ -3,6 +3,8 @@
 ## 1.5.0
 
 - **Un rdv peut durer toute la journée.** Un interrupteur remplace les heures de début et de fin. Tu peux aussi l'écrire : « Formation demain toute la journée ».
+- **La couleur que tu veux pour tes domaines**, avec une palette ou un code comme `#ff4058`.
+- **77 icônes** au lieu de 14, rangées par famille, avec une recherche. Tu peux aussi en donner une à tes types, comme un gâteau pour « Anniversaire ».
 - Dans la semaine sur PC, les rdv sans heure se lisent mieux.
 
 ## 1.4.0

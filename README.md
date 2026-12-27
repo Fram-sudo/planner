@@ -30,7 +30,7 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 - **Écris comme tu parles.** « Dentiste mardi 14h30 » et le rendez-vous se range tout seul au bon endroit.
 - **Semaine, mois, année.** Glisse un rendez-vous pour le déplacer.
 - **Des notes** avec des cases à cocher, du gras et des titres.
-- **Des menus à toi.** Types, domaines, répétitions, rappels : ajoute les tiens, enlève les autres.
+- **Des menus à toi.** Types, domaines, répétitions, rappels : ajoute les tiens, enlève les autres, avec la couleur et l'icône que tu veux.
 - **Rien ne part par erreur.** Il faut confirmer deux fois pour supprimer, et la corbeille garde tout 30 jours.
 - **Des habitudes et des objectifs**, avec un bilan à la fin de la semaine.
 - **Les jours fériés de ton pays.** Ils suivent ta ville, avec 207 pays et territoires au choix. Tu peux en prendre deux à la fois.
