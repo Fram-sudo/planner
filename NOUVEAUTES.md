@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.5.2
+
+- Une date ajoutée depuis « Tes dates » reste dans la liste, même sans compte à rebours.
+- Si tu oublies de choisir la date, le calendrier s'ouvre tout seul. Avant, le message était caché derrière la fenêtre.
+
 ## 1.5.1
 
 - **La mise à jour du logiciel PC est plus solide.** Si le téléchargement se fige ou se coupe, elle reprend toute seule là où elle en était. Si l'installation rate, elle garde le fichier pour l'essai suivant.
