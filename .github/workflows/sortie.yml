@@ -1,0 +1,100 @@
+# Fabrique les logiciels. Un tag v1.2.3 crée la version sur GitHub ; lancé à la main, il fabrique tout sans rien sortir.
+name: Sortie
+on: { push: { tags: ['v*'] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Le tag et package.json disent la même version
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm test && npm run prepare-appli
+      - run: sudo apt-get update && sudo apt-get install -y libarchive-tools xvfb
+      - run: npm ci && npm run linux
+        working-directory: pc
+      - name: Ouvre le logiciel pour de vrai
+        run: PHOTO=$PWD/linux.png xvfb-run -a -s "-screen 0 1400x900x24" pc/sortie/linux-unpacked/planner --no-sandbox --essai
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: 'pc/sortie/Planner-linux.*', if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: photo-linux, path: linux.png }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm run prepare-appli
+      - run: npm ci
+        working-directory: pc
+      - run: npm run windows
+        working-directory: pc
+      - name: Ouvre le logiciel pour de vrai
+        run: |
+          $env:PHOTO = "$PWD\windows.png"
+          $p = Start-Process pc\sortie\win-unpacked\Planner.exe -ArgumentList '--essai' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "essai raté : $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: pc/sortie/Planner-windows.exe, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: photo-windows, path: windows.png }
+  android:
+    runs-on: ubuntu-latest
+    env: { CLE: '${{ secrets.ANDROID_CLE }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm run prepare-appli
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '9.4.1' }
+      - run: gradle assembleDebug --no-daemon
+        working-directory: android
+      - name: Ouvre l'appli dans un faux téléphone
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: bash outils/essai-android.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: photo-android, path: android.png }
+      - name: APK signé
+        if: env.CLE != ''
+        working-directory: android
+        env: { CLE_MDP: '${{ secrets.ANDROID_MDP }}' }
+        run: |
+          echo "$CLE" | base64 -d > "$RUNNER_TEMP/cle.p12"
+          CLE_FICHIER="$RUNNER_TEMP/cle.p12" gradle assembleRelease --no-daemon
+          rm "$RUNNER_TEMP/cle.p12"
+          cp appli/build/outputs/apk/release/appli-release.apk ../Planner-android.apk
+      - if: env.CLE == ''
+        run: echo "::warning::Pas de clé Android, donc pas d'APK dans cette version. Lance outils/cle-android.sh une fois sur ton PC."
+      - uses: actions/upload-artifact@v7
+        if: env.CLE != ''
+        with: { name: android, path: Planner-android.apk, if-no-files-found: error }
+  publier:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows, android]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: colis }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{f=1;next} /^## /{f=0} f' NOUVEAUTES.md > notes.md
+          mapfile -t F < <(find colis -type f -name 'Planner-*')
+          gh release create "$GITHUB_REF_NAME" "${F[@]}" --title "Planner ${GITHUB_REF_NAME#v}" --notes-file notes.md

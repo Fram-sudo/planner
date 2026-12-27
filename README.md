@@ -1,0 +1,164 @@
+<div align="center">
+
+<img src="app/icone-512.png" width="96" alt="">
+
+# Planner
+
+**Un planner où chaque journée remplie fait pousser une fleur.**
+
+Tes rendez-vous, tes tâches, tes notes et tes habitudes, sur ton PC et ton téléphone.<br>
+Il marche sans internet et se synchronise dès que tu as du réseau.
+
+[**Installer**](#installer) · [Synchroniser](#synchroniser-ses-appareils) · [English](README.en.md)
+
+<img src="docs/planner.webp" width="900" alt="Le planner sur PC et sur téléphone">
+
+</div>
+
+## Le cerisier
+
+Sur la page d'accueil, il y a un cerisier au bord d'un lac. Au 1er janvier, il est nu. Chaque jour où tu coches une tâche ou une habitude, une fleur s'ouvre. En décembre, tu vois ton année d'un coup d'œil.
+
+<div align="center"><img src="docs/cerisier.webp" width="760" alt="Le cerisier au coucher du soleil, avec les pétales qui tombent"></div>
+
+Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la pluie tombe quand il pleut chez toi, la lune a la bonne phase et la lanterne s'allume la nuit.
+
+<div align="center"><img src="docs/annee.webp" width="760" alt="Le même arbre en janvier, avril, juillet et décembre"></div>
+
+## Au quotidien
+
+- **Écris comme tu parles.** « Dentiste mardi 14h30 » et le rendez-vous se range tout seul au bon endroit.
+- **Semaine, mois, année.** Glisse un rendez-vous pour le déplacer. Les jours fériés français sont calculés pour toutes les années.
+- **Des notes** avec des cases à cocher, du gras et des titres.
+- **Des habitudes et des objectifs**, avec un bilan à la fin de la semaine.
+- **La météo** de ta ville, heure par heure.
+- **En français ou en anglais.**
+
+<div align="center"><img src="docs/vue-semaine.webp" width="440" alt="La vue semaine"> <img src="docs/vue-annee.webp" width="440" alt="La vue année"></div>
+
+## Installer
+
+| Ton appareil | Ce qu'il te faut |
+|:--|:--|
+| CachyOS, Arch | [Planner-linux.pacman](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pacman) |
+| Debian, Ubuntu, Mint | [Planner-linux.deb](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.deb) |
+| Les autres Linux | [Planner-linux.AppImage](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.AppImage) |
+| Windows 10 et 11 | [Planner-windows.exe](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-windows.exe) |
+| Android 8 et plus | [Planner-android.apk](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-android.apk) |
+| iPhone, iPad | [fram-sudo.github.io/planner](https://fram-sudo.github.io/planner/) |
+
+<details>
+<summary><b>CachyOS, Arch</b></summary>
+
+```bash
+curl -LO https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pacman
+sudo pacman -U Planner-linux.pacman
+```
+
+Pour mettre à jour, relance les deux commandes. Pour désinstaller : `sudo pacman -R planner`.
+</details>
+
+<details>
+<summary><b>Debian, Ubuntu, Mint</b></summary>
+
+```bash
+curl -LO https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.deb
+sudo apt install ./Planner-linux.deb
+```
+</details>
+
+<details>
+<summary><b>Les autres Linux</b></summary>
+
+```bash
+curl -LO https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.AppImage
+chmod +x Planner-linux.AppImage
+./Planner-linux.AppImage
+```
+</details>
+
+<details>
+<summary><b>Windows</b></summary>
+
+Ouvre `Planner-windows.exe`, il s'installe tout seul. Windows affiche un écran bleu « Windows a protégé votre ordinateur », parce que je n'ai pas payé de certificat de signature. Clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+</details>
+
+<details>
+<summary><b>Android</b></summary>
+
+Ouvre `Planner-android.apk` sur ton téléphone. La première fois, Android te demande d'autoriser ton navigateur à installer des applis : accepte, puis reviens en arrière. Pour mettre à jour, installe le nouvel APK par-dessus, tes données restent.
+</details>
+
+<details>
+<summary><b>iPhone et iPad</b></summary>
+
+1. Ouvre [fram-sudo.github.io/planner](https://fram-sudo.github.io/planner/) dans Safari.
+2. Touche **Partager**, puis **Sur l'écran d'accueil**.
+3. Ouvre le planner depuis sa nouvelle icône, et commence là.
+
+Passe bien par l'icône : dans un simple onglet, iOS peut effacer tes données au bout de quelques jours. Après la première ouverture, il marche sans internet.
+</details>
+
+## Synchroniser ses appareils
+
+Au départ, tout reste sur ton appareil. Pour retrouver ton planner ailleurs, tu as trois façons de faire.
+
+### Avec MEGA, partout
+
+Dans **Réglages > Relier MEGA**, entre ton compte. Fais pareil sur tes autres appareils et c'est fini. Quelques secondes après une modif, elle part. Les autres appareils la prennent dans la minute, ou dès que tu les ouvres.
+
+Prends plutôt [un compte MEGA gratuit](https://mega.nz/register) juste pour ça. Ton mot de passe n'est pas gardé, mais la session reste sur l'appareil et elle donne accès à tout le compte.
+
+### Avec un dossier, entre PC
+
+Si tu as déjà Google Drive, MEGAsync ou Syncthing sur ton PC, choisis un de leurs dossiers dans **Réglages > Choisir un dossier**. Ça marche dans le logiciel Linux et Windows.
+
+Avec MEGAsync, prends le dossier `Planner` à la racine de ton compte : tes téléphones reliés à MEGA lisent le même.
+
+### Avec un fichier, à la main
+
+**Réglages > Exporter** met tout ton planner dans un fichier. Ouvre-le sur l'autre appareil avec **Importer**. Il est fusionné avec ce qu'il y a déjà, il n'écrase rien.
+
+### Et si je modifie la même chose sur deux appareils ?
+
+Le planner garde les deux. Tu changes le lieu d'un rendez-vous sur le PC et l'heure sur le téléphone, sans réseau : à la synchro, tu as le nouveau lieu et la nouvelle heure. Deux paragraphes ajoutés dans la même note se retrouvent tous les deux dedans. Si c'est exactement le même champ, la modif la plus récente gagne.
+
+## Tes données
+
+- Il n'y a pas de compte Planner, pas de pub et pas de statistiques.
+- Tout est enregistré sur ton appareil. Si tu relies MEGA, une copie va dans **ton** compte, chiffrée de bout en bout par MEGA.
+- Dans un dossier synchronisé, les fichiers ne sont pas chiffrés par le planner. Google peut donc lire ceux que tu mets dans Google Drive.
+- La météo vient d'[Open-Meteo](https://open-meteo.com/), qui reçoit seulement le nom et la position de ta ville.
+
+## Pour bidouiller
+
+Pas de framework et pas d'étape de compilation pour l'appli : du HTML, du CSS et du JavaScript.
+
+```bash
+git clone https://github.com/Fram-sudo/planner && cd planner
+npm run web                       # la web app sur http://localhost:8080
+npm test                          # les tests
+cd pc && npm install && npm start # le logiciel PC
+```
+
+| Dossier | Dedans |
+|:--|:--|
+| `app/` | L'appli, la même partout. `moteur.js` fusionne, `nuages.js` parle à MEGA et aux dossiers, `scene.js` dessine le cerisier |
+| `pc/` | Le logiciel Linux et Windows (Electron) |
+| `android/` | L'appli Android |
+| `outils/` | La version, les images du README, la clé Android |
+| `tests/` | Les tests, avec un faux serveur MEGA |
+
+<details>
+<summary><b>Sortir une version</b></summary>
+
+1. Change `version` dans `package.json` et ajoute la section dans `NOUVEAUTES.md`.
+2. Lance `npm run prepare-appli`, puis envoie sur `main` : la web app se met à jour toute seule.
+3. `git tag v1.2.3 && git push origin v1.2.3` : GitHub fabrique les logiciels, les ouvre pour vérifier qu'ils démarrent et crée la version.
+
+Une seule fois au tout début : **Settings > Pages > Source : GitHub Actions**, et `bash outils/cle-android.sh` pour la clé Android.
+</details>
+
+## Licence
+
+[MIT](LICENSE). Créé par **Framana**. La synchro MEGA utilise [megajs](https://github.com/qgustavor/mega) et la météo [Open-Meteo](https://open-meteo.com/).

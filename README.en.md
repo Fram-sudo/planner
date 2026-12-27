@@ -1,0 +1,78 @@
+<div align="center">
+
+<img src="app/icone-512.png" width="96" alt="">
+
+# Planner
+
+**A planner where every day you show up opens a flower.**
+
+Your events, tasks, notes and habits, on your computer and your phone.<br>
+It works without internet and syncs as soon as you're back online.
+
+[**Install**](#install) · [Sync](#sync-your-devices) · [Français](README.md)
+
+<img src="docs/planner-en.webp" width="900" alt="The planner on a computer and a phone">
+
+</div>
+
+## The cherry tree
+
+The home page has a cherry tree by a lake. On January 1st it is bare. Each day you tick a task or a habit, a flower opens. By December you can see your whole year at a glance.
+
+<div align="center"><img src="docs/cerisier.webp" width="760" alt="The cherry tree at sunset, petals falling"></div>
+
+The scene follows real life: the sun sets at your city's time, it rains when it rains outside, the moon has the right phase and the lantern lights up at night.
+
+<div align="center"><img src="docs/annee.webp" width="760" alt="The same tree in January, April, July and December"></div>
+
+## Day to day
+
+- **Write the way you talk.** The quick-add line understands French phrases such as "Dentiste mardi 14h30".
+- **Week, month, year.** Drag an event to move it. French public holidays are worked out for every year.
+- **Notes** with checkboxes, bold and headings.
+- **Habits and goals**, with a review at the end of the week.
+- **The weather** in your city, hour by hour.
+- **In French or English.**
+
+## Install
+
+| Your device | What you need |
+|:--|:--|
+| CachyOS, Arch | [Planner-linux.pacman](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.pacman), then `sudo pacman -U Planner-linux.pacman` |
+| Debian, Ubuntu, Mint | [Planner-linux.deb](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.deb), then `sudo apt install ./Planner-linux.deb` |
+| Other Linux | [Planner-linux.AppImage](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-linux.AppImage), then `chmod +x` and run it |
+| Windows 10 and 11 | [Planner-windows.exe](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-windows.exe). It isn't signed, so Windows warns you: **More info**, then **Run anyway** |
+| Android 8 and later | [Planner-android.apk](https://github.com/Fram-sudo/planner/releases/latest/download/Planner-android.apk) |
+| iPhone, iPad | Open [fram-sudo.github.io/planner](https://fram-sudo.github.io/planner/) in Safari, tap **Share**, then **Add to Home Screen**, and start from the icon |
+
+On iPhone, do use the icon: in a plain tab, iOS may erase your data after a few days.
+
+## Sync your devices
+
+Everything stays on your device until you decide otherwise.
+
+- **With MEGA, everywhere.** Settings > Link MEGA, on each device. A free account used only for this is best: your password isn't kept, but the session stays on the device and can reach the whole account.
+- **With a folder, between computers.** Settings > Choose a folder, inside Google Drive, MEGAsync or Syncthing. Linux and Windows app only. With MEGAsync, pick the `Planner` folder at the root of your account and your phones will share it.
+- **With a file, by hand.** Settings > Export, then Import on the other device. The file is merged, nothing gets overwritten.
+
+Changed the same thing on two devices? Both changes are kept. If it is exactly the same field, the latest one wins.
+
+## Your data
+
+- No Planner account, no ads, no tracking.
+- Everything is stored on your device. If you link MEGA, a copy goes to **your** account, end-to-end encrypted by MEGA.
+- Files in a synced folder are not encrypted by the planner, so Google can read the ones you put in Google Drive.
+- The weather comes from [Open-Meteo](https://open-meteo.com/), which only gets your city's name and position.
+
+## Tinker
+
+```bash
+git clone https://github.com/Fram-sudo/planner && cd planner
+npm run web                       # the web app on http://localhost:8080
+npm test                          # tests
+cd pc && npm install && npm start # the desktop app
+```
+
+## Licence
+
+[MIT](LICENSE). Made by **Framana**. MEGA sync uses [megajs](https://github.com/qgustavor/mega), weather by [Open-Meteo](https://open-meteo.com/).

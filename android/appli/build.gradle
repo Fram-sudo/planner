@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+// le numéro de version vient du package.json à la racine : 1.2.3 donne 10203
+def version = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def (a, b, c) = version.tokenize('.')*.toInteger()
+
+android {
+    namespace = 'io.github.framsudo.planner'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'io.github.framsudo.planner'
+        minSdk = 26
+        targetSdk = 35
+        versionCode = a * 10000 + b * 100 + c
+        versionName = version
+    }
+    signingConfigs {
+        // la clé n'est jamais dans le dépôt, voir outils/cle-android.sh
+        if (System.getenv('CLE_FICHIER')) sortie {
+            storeFile = file(System.getenv('CLE_FICHIER'))
+            storeType = 'pkcs12'
+            storePassword = System.getenv('CLE_MDP')
+            keyAlias = 'planner'
+            keyPassword = System.getenv('CLE_MDP')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            if (System.getenv('CLE_FICHIER')) signingConfig = signingConfigs.sortie
+        }
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds = false }
+}
+
+// la même appli que sur le web, copiée dans l'APK
+def copie = tasks.register('copieAppli', Copy) {
+    from '../../app'
+    into layout.projectDirectory.dir('src/main/assets/appli')
+}
+tasks.named('preBuild') { dependsOn copie }

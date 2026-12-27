@@ -1,0 +1,15 @@
+{
+  "name": "planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Un planner personnel qui fait pousser un cerisier. Il marche sans internet.",
+  "author": "Framana",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "prepare-appli": "node outils/version.mjs",
+    "web": "node outils/version.mjs && node outils/servir.mjs",
+    "test": "node --test"
+  }
+}
