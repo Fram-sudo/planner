@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.6.1
+
+- La vue Année affiche les anniversaires et tout ce qui revient chaque année.
+- Les couleurs foncées se voient mieux dans le calendrier.
+
 ## 1.6.0
 
 - **Un seul fichier pour tout ton planner.** `Planner/planner.json.gz`, lu et mis à jour par tous tes appareils. Les anciens fichiers sont repris dedans, puis effacés de MEGA.
