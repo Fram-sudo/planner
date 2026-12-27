@@ -9,3 +9,10 @@ android/local.properties
 *.jks
 __pycache__/
 .DS_Store
+
+outils/dessin/*.raw
+outils/dessin/*.txt
+outils/dessin/*.json
+outils/dessin/nb
+outils/dessin/rendu
+outils/dessin/lanterne
