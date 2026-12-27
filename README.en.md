@@ -35,6 +35,7 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 - **Habits and goals**, with a review at the end of the week.
 - **Your country's public holidays.** They follow your city, with 207 countries and territories to pick from. You can use two at once.
 - **A home page your way.** Drag the blocks around, hide the ones you don't need, and arrange your areas and habits.
+- **Notifications on Android**, on the morning of busy days and before your appointments. You choose which ones.
 - **The weather** in your city, hour by hour.
 - **In French or English.**
 
