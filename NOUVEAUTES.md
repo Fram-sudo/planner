@@ -2,6 +2,10 @@
 
 ## 1.5.2
 
+- **MEGA : plus de « Compte à reconnecter » pour rien.** Quand le fichier d'un autre appareil manquait, le planner croyait que ta connexion était refusée. Maintenant il réessaie, et la page Synchro dit ce qui coince.
+- **MEGA : un seul fichier par appareil.** Fini les copies (1), (2), (3)... Chaque appareil range les siennes tout seul à sa première synchro.
+- **MEGA : le dossier Planner se remplit aussi sur ton PC avec MEGAsync.** Il manquait à nos fichiers une empreinte que MEGAsync exige.
+- « Tes dates » montre aussi tout ce qui revient chaque année, même ajouté depuis le calendrier.
 - Une date ajoutée depuis « Tes dates » reste dans la liste, même sans compte à rebours.
 - Si tu oublies de choisir la date, le calendrier s'ouvre tout seul. Avant, le message était caché derrière la fenêtre.
 

@@ -276,10 +276,10 @@ const choix=(x,l,v)=>'<div class="sg">'+l.map(([k,t])=>'<button data-x="'+x+'" d
 // ---- où ranger la sauvegarde. Un seul endroit à la fois, le même sur tous les appareils.
 const NU='<path d="M7 18.500h10a4 4 0 0 0 .6-7.950A5.800 5.800 0 0 0 6.300 9.600 4.500 4.500 0 0 0 7 18.500Z"/>',ENDR={mega:["MEGA",'#ff6b74',"Chiffré de bout en bout, marche partout"],google:["Google Drive",'#7fe0b8',"Avec ton compte Google"],onedrive:["OneDrive",'#7cc4ff',"Avec ton compte Microsoft"],dropbox:["Dropbox",'#a8c7ff',"Avec ton compte Dropbox"],icloud:["iCloud Drive",'#c3cad3',"Par fichier, depuis un iPhone ou un Mac"],dossier:["Un dossier de ce PC",'#ffe07a',"MEGAsync, Syncthing, clé USB..."]};
 const nomE=k=>k==='dossier'?L("Dossier"):(ENDR[k]||[k])[0],tuE=k=>'<span class="tu" style="--c:'+ENDR[k][1]+'">'+svg(k==='dossier'?'<path d="M4 7.500A2 2 0 0 1 6 5.500h3.500l2 2.500H18a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9.500Z"/>':NU)+'</span>';let chgE=false;
-const synS=()=>{const {type,ou,appareils:a,e}=APPLI.etat(),liste=()=>'<div class="gr en">'+Object.keys(ENDR).filter(k=>k!==type&&(APPLI.relieCompte||!CHEZ[k])&&(k!=='dossier'||self.PC||self.MAQ)).map(k=>'<button data-x="lien" data-n="'+k+'">'+tuE(k)+'<span class="t">'+L(ENDR[k][0])+'<small>'+L(ENDR[k][2])+'</small></span>'+svg('<path d="m9 6 6 6-6 6"/>')+'</button>').join('')+'</div>';
+const synS=()=>{const {type,ou,appareils:a,e,pb}=APPLI.etat(),liste=()=>'<div class="gr en">'+Object.keys(ENDR).filter(k=>k!==type&&(APPLI.relieCompte||!CHEZ[k])&&(k!=='dossier'||self.PC||self.MAQ)).map(k=>'<button data-x="lien" data-n="'+k+'">'+tuE(k)+'<span class="t">'+L(ENDR[k][0])+'<small>'+L(ENDR[k][2])+'</small></span>'+svg('<path d="m9 6 6 6-6 6"/>')+'</button>').join('')+'</div>';
   if(!type)return '<p class="etq"><span class="pt2" id="se" '+etatS()[1]+'>'+etatS()[0]+'</span></p><p class="dim sm">'+L("Choisis où garder ta sauvegarde. Relie le même compte sur tes autres appareils, et ton planner te suit partout.")+'</p>'+liste();
   if(chgE)return '<p class="dim sm">'+L("Ton planner part dans le nouvel endroit. L'ancienne copie reste où elle est.")+'</p>'+liste()+'<div class="act">'+soft('chge',L("Annuler"))+'</div>';
-  return '<div class="card enc">'+tuE(type)+'<span class="t"><b>'+nomE(type)+'</b><small>'+esc(ou)+'</small></span><span class="pt2" id="se" '+etatS()[1]+'>'+etatS()[0]+'</span></div>'+(e==='refus'?lg(L("La session a expiré"),L("Reconnecte-toi, rien n'est perdu"),soft('lien',L("Reconnecter"),'data-n="'+type+'"')):'')
+  return '<div class="card enc">'+tuE(type)+'<span class="t"><b>'+nomE(type)+'</b><small>'+esc(ou)+'</small></span><span class="pt2" id="se" '+etatS()[1]+'>'+etatS()[0]+'</span></div>'+(e==='refus'?lg(L("La session a expiré"),L("Reconnecte-toi, rien n'est perdu"),soft('lien',L("Reconnecter"),'data-n="'+type+'"')):'')+(pb&&(e==='refus'||e==='injoignable')?'<p class="dim sm">'+esc(pb)+'</p>':'')
   +'<div class="act"><button class="go" data-x="synchro">'+L("Synchroniser")+'</button>'+soft('chge',L("Changer d'endroit"))+'</div>'
   +(a.length?'<h3>'+L("Tes autres appareils")+'</h3>'+a.map(x=>'<div class="ol"><span class="t">'+esc(x.nom||L("Appareil"))+(x.le?'<small>'+L("Vu ")+quand(x.le)+'</small>':'')+'</span></div>').join(''):'<p class="dim sm" style="margin-top:14px">'+L("Relie le même compte sur ton téléphone, il apparaîtra ici.")+'</p>')
   +'<h3>'+L("Arrêter")+'</h3>'+lg(L("Arrêter la synchro ici"),L("Le planner reste sur cet appareil"),soft('delie',L("Arrêter")))};
@@ -341,8 +341,8 @@ function burst(e){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!e)r
 
 const F={iT:'title',iK:'kind',iC:'cat',iD:'date',iE:'end',iH:'time',iF:'fin',iL:'lieu',iR:'rep',iU:'until',iA:'al',iN:'note'};
 // "Toute la journée" : pour un rdv, un interrupteur remplace les deux heures. Un rdv enregistré sans heure dure la journée.
-// une date de la page "Tes dates" : elle a un compte à rebours, ou elle a été ajoutée depuis cette page (dt)
-const estDate=i=>!!(i.date&&(i.big||i.dt));let deD=false;
+// une date de la page "Tes dates" : elle a un compte à rebours, elle a été ajoutée depuis cette page (dt), ou elle revient tous les ans
+const estDate=i=>!!(i.date&&(i.big||i.dt||(i.rep&&repU(i.rep)[0]==='a')));let deD=false;
 let hAv=['',''];const jourI=()=>{const ev=baseT($('iK').value)==='event',on=ev&&$('iJ').checked;$('lJ').hidden=!ev;$('lH').hidden=on};
 const heuresI=()=>{if($('iJ').checked){hAv=[$('iH').value,$('iF').value];$('iH').value=$('iF').value=''}else if(!$('iH').value){const h=hAv[0]||heureD($('iH'));$('iH').value=h;$('iF').value=hAv[0]?hAv[1]:h<'23'?heureD($('iF')):''}jourI()};
 function openI(id,d,more){

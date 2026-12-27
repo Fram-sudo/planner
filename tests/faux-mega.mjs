@@ -10,6 +10,7 @@ const j = generateKeyPairSync('rsa', { modulusLength: 1024 }).privateKey.export(
 const sel = randomBytes(16), maitre = randomBytes(16), mdp = pbkdf2Sync('motdepasse', sel, 100000, 32, 'sha512');
 let priv = Buffer.concat([mpi(p), mpi(q), mpi(I('d')), mpi(inv(p, q))]); priv = Buffer.concat([priv, Buffer.alloc((16 - priv.length % 16) % 16)]);
 const sessions = new Set(), noeuds = new Map(), envois = new Map(), corps = new Map(); let num = 0, defi = process.env.DEFI === '1';
+let perdus = new Set(); // /perdu : ces fichiers sont dans la liste mais MEGA ne les trouve plus
 const stat = { lectures: 0, ecritures: 0, demandes: 0 };
 for (const [h, t] of [['RACINE00', 2], ['BOITE000', 3], ['CORBEILL', 4]]) noeuds.set(h, { h, t, a: '', k: '', u: 'UTILISATEUR', ts: 1, p: '' });
 const cmd = {
@@ -18,7 +19,8 @@ const cmd = {
     const s = randomBytes(43); s[0] = 1 + s[0] % 100; sessions.add(e64(s)); return { k: e64(aes(mdp.subarray(0, 16), maitre)), privk: e64(aes(maitre, priv)), csid: e64(mpi(puis(G(Buffer.concat([s, Buffer.alloc(84, 7)])), I('e'), n))), u: 'UTILISATEUR' }; },
   ug: () => ({ u: 'UTILISATEUR', name: 'Essai' }), f: () => ({ f: [...noeuds.values()], ok: [], sn: 'x' }),
   p(c) { const l = c.n.map(x => { const h = 'N' + String(++num).padStart(7, '0'), m = envois.get(x.h); if (x.t === 0 && !m) return null; const o = { h, t: x.t, a: x.a, k: 'UTILISATEUR:' + x.k, p: c.t, ts: Math.floor(Date.now() / 1000), u: 'UTILISATEUR', ...(m ? { s: m.length } : {}) }; if (m) { corps.set(h, m); stat.ecritures++; } noeuds.set(h, o); return o; }); return l.includes(null) ? -9 : { f: l }; },
-  u: c => ({ p: hote + '/ul/' + c.s + '/' + ++num }), g: c => corps.has(c.n) ? { g: hote + '/dl/' + c.n, s: corps.get(c.n).length, at: noeuds.get(c.n).a } : -9,
+  u: c => ({ p: hote + '/ul/' + c.s + '/' + ++num }), g: c => corps.has(c.n) && !perdus.has(c.n) ? { g: hote + '/dl/' + c.n, s: corps.get(c.n).length, at: noeuds.get(c.n).a } : -9,
+  a(c) { noeuds.get(c.n).a = c.at; return 0; },
   d(c) { noeuds.delete(c.n); corps.delete(c.n); return 0; }, sml: (c, s) => { sessions.delete(s); return 0; },
 };
 const partiel = new Map();
@@ -29,5 +31,5 @@ createServer(async (r, s) => {
     const c = JSON.parse(b)[0], sid = u.searchParams.get('sid'); return s.writeHead(200, { ...C, 'content-type': 'application/json' }).end(JSON.stringify([/^us0?$/.test(c.a) ? cmd[c.a](c) : !sessions.has(sid) ? -15 : cmd[c.a] ? cmd[c.a](c, sid) : -2])); }
   let x; if (x = /^\/ul\/(\d+)\/(\d+)\/(\d+)/.exec(u.pathname)) { const l = partiel.get(x[2]) || Buffer.alloc(+x[1]); b.copy(l, +x[3]); partiel.set(x[2], l); const fini = +x[3] + b.length >= +x[1]; let t = ''; if (fini) { t = randomBytes(27); envois.set(e64(t), l); } return s.writeHead(200, C).end(t); }
   if (x = /^\/dl\/(\w+)\/(\d+)-(\d+)/.exec(u.pathname)) { stat.lectures++; const f = corps.get(x[1]); return f ? s.writeHead(200, C).end(f.subarray(+x[2], +x[3] + 1)) : s.writeHead(404, C).end(); }
-  if (u.pathname === '/expire') sessions.clear(); s.writeHead(200, C).end(JSON.stringify({ ...stat, noeuds: [...noeuds.values()].filter(o => o.t < 2).length }));
+  if (u.pathname === '/expire') sessions.clear(); if (u.pathname === '/perdu') perdus = new Set(corps.keys()); s.writeHead(200, C).end(JSON.stringify({ ...stat, noeuds: [...noeuds.values()].filter(o => o.t < 2).length }));
 }).listen(port, '127.0.0.1', () => console.log('faux MEGA', port));
