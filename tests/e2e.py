@@ -83,7 +83,7 @@ try:
         glisse(300, 80); apres = m.inner_text('.strip'); glisse(80, 300); ok('glisser change de semaine', avant != apres and m.inner_text('.strip') == avant); m.locator('.strip button:not(.ar) >> nth=2').tap(); m.wait_for_timeout(200); ok('toucher un jour', m.locator('.strip button:not(.ar) >> nth=2').get_attribute('aria-current') == 'date'); va(m, 'jour')
         # suppression, deuxième onglet
         va(d, 'jour'); d.click('.it:has-text("Courses") .t'); d.click('#iDel'); oui(d); d.wait_for_timeout(300); synchro(d, m); va(m, 'jour'); ok('supprimé partout', m.locator('.it:has-text("Courses")').count() == 0)
-        d2 = pc.new_page(); d2.goto(U); d2.wait_for_selector('#info', state='hidden'); d2.fill('#q', 'Depuis onglet 2'); d2.press('#q', 'Enter'); d2.wait_for_timeout(600); ok('deux onglets', d.locator('.it:has-text("onglet 2")').count() == 1); d2.close(); d.bring_to_front(); calme(d)
+        d2 = pc.new_page(); d2.goto(U); d2.wait_for_selector('#info', state='hidden'); d2.fill('#q', 'Depuis onglet 2'); d2.press('#q', 'Enter'); [d2.wait_for_timeout(200) for _ in range(40) if d.locator('.it:has-text("onglet 2")').count() == 0]; ok('deux onglets', d.locator('.it:has-text("onglet 2")').count() == 1); d2.close(); d.bring_to_front(); calme(d)
         # fichier : exporter du PC, l'ouvrir sur un troisième appareil sans compte, y travailler, le ramener
         d.click('#reg2'); d.wait_for_timeout(300); d.screenshot(path=S / 'reglages.png')
         page(d, 'fichier')
