@@ -108,7 +108,16 @@ Passe bien par l'icône : dans un simple onglet, iOS peut effacer tes données a
 
 ## Mettre à jour
 
-Dans le logiciel et l'appli Android : **Réglages > À propos > Vérifier**, puis **Installer**. Le planner télécharge la nouvelle version, vérifie que c'est le bon fichier et l'installe. Tes données restent. La web app se met à jour toute seule.
+Dans le logiciel et l'appli Android : **Réglages > À propos > Vérifier**, puis **Installer**. Le planner télécharge la nouvelle version, vérifie que c'est le bon fichier et l'installe. Tes données restent. Sous Linux, ton mot de passe est demandé pour installer. La web app se met à jour toute seule.
+
+## Les notifications, sur Android
+
+Dans **Réglages > Notifications**, active **Sur ce téléphone**. Tu reçois :
+
+- un résumé le matin, à l'heure que tu veux, seulement les jours où tu as quelque chose ;
+- un rappel avant l'heure, pour les évènements où tu en as mis un.
+
+Tu choisis ce qui te prévient par domaine, ou évènement par évènement avec **Me prévenir**. Elles arrivent même quand le planner est fermé. Par contre, ce que tu ajoutes depuis un autre appareil compte à partir du moment où tu ouvres le planner sur ton téléphone.
 
 ## Synchroniser ses appareils
 
@@ -138,7 +147,7 @@ Le planner garde les deux. Tu changes le lieu d'un rendez-vous sur le PC et l'he
 
 - Il n'y a pas de compte Planner, pas de pub et pas de statistiques.
 - Tout est enregistré sur ton appareil. Si tu relies MEGA, une copie va dans **ton** compte, chiffrée de bout en bout par MEGA.
-- Dans un dossier synchronisé, les fichiers ne sont pas chiffrés par le planner. Google peut donc lire ceux que tu mets dans Google Drive.
+- Dans un dossier synchronisé, le fichier n'est pas chiffré par le planner. Google peut donc le lire si tu le mets dans Google Drive.
 - La météo vient d'[Open-Meteo](https://open-meteo.com/), qui reçoit seulement le nom et la position de ta ville.
 
 ## Pour bidouiller

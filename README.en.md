@@ -54,13 +54,17 @@ On iPhone, do use the icon: in a plain tab, iOS may erase your data after a few 
 
 ## Update
 
-In the desktop and Android apps: **Settings > About > Check for updates**, then **Install**. Your data stays. The web app updates itself.
+In the desktop and Android apps: **Settings > About > Check for updates**, then **Install**. Your data stays. On Linux, your password is needed to install. The web app updates itself.
+
+## Notifications, on Android
+
+In **Settings > Notifications**, turn on **On this phone**. You get a morning summary on days when you have something, and a reminder ahead of time for events that have one. Choose what notifies you by area, or event by event with **Notify me**. They arrive even when the planner is closed. Things you add on another device count once you have opened the planner on your phone.
 
 ## Sync your devices
 
 Everything stays on your device until you decide otherwise.
 
-- **With MEGA, everywhere.** Settings > Sync > MEGA, on each device. A free account used only for this is best: your password isn't kept, but the session stays on the device and can reach the whole account.
+- **With MEGA, everywhere.** Settings > Sync > MEGA, on each device. Everything lives in a single file, `Planner/planner.json.gz`, that all your devices read and update. A free account used only for this is best: your password isn't kept, but the session stays on the device and can reach the whole account.
 - **With a folder, between computers.** Settings > Sync > A folder on this computer, inside Google Drive, MEGAsync or Syncthing. Linux and Windows app only. With MEGAsync, pick the `Planner` folder at the root of your account and your phones will share it.
 - **With a file, by hand.** Settings > Backup > Export, then Import on the other device. The file is merged, nothing gets overwritten.
 
@@ -70,7 +74,7 @@ Changed the same thing on two devices? Both changes are kept. If it is exactly t
 
 - No Planner account, no ads, no tracking.
 - Everything is stored on your device. If you link MEGA, a copy goes to **your** account, end-to-end encrypted by MEGA.
-- Files in a synced folder are not encrypted by the planner, so Google can read the ones you put in Google Drive.
+- The file in a synced folder is not encrypted by the planner, so Google can read it if you put it in Google Drive.
 - The weather comes from [Open-Meteo](https://open-meteo.com/), which only gets your city's name and position.
 
 ## Tinker
