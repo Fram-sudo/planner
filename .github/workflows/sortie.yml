@@ -1,13 +1,36 @@
-# Fabrique les logiciels. Sur GitHub : Actions > Sortie > Run workflow. Coche "Sortir la version" pour la mettre dans Releases,
-# sinon il fabrique et vérifie tout sans rien sortir. Le numéro vient de package.json.
+# Fabrique les logiciels et les met dans Releases. Ça part tout seul quand un nouveau numéro de version (package.json) arrive sur main.
+# À la main : Actions > Sortie > Run workflow. Sans cocher "Sortir la version", il fabrique et vérifie tout sans rien sortir.
 name: Sortie
 on:
+  push: { branches: [main], paths: [package.json] }
   workflow_dispatch:
     inputs:
       sortir: { description: 'Sortir la version', type: boolean, default: false }
 permissions: { contents: read }
+concurrency: { group: sortie }
 jobs:
+  voir:
+    runs-on: ubuntu-latest
+    outputs: { faire: '${{ steps.v.outputs.faire }}', sortir: '${{ steps.v.outputs.sortir }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Regarde si cette version est déjà sortie
+        id: v
+        env: { MAIN: '${{ github.event_name }}', COCHE: '${{ inputs.sortir }}' }
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if git ls-remote --exit-code origin "refs/tags/v$V" > /dev/null; then DEJA=oui; else r=$?; [ $r = 2 ] || exit $r; DEJA=non; fi
+          FAIRE=true; SORTIR=false
+          if [ "$MAIN" = push ]; then if [ $DEJA = non ]; then SORTIR=true; else FAIRE=false; fi
+          elif [ "$COCHE" = true ]; then
+            SORTIR=true
+            if [ $DEJA = oui ]; then echo "::error::La version $V est déjà sortie. Change le numéro dans package.json."; exit 1; fi
+          fi
+          echo "version $V, déjà sortie : $DEJA, sortir : $SORTIR"
+          echo "faire=$FAIRE" >> "$GITHUB_OUTPUT"; echo "sortir=$SORTIR" >> "$GITHUB_OUTPUT"
   linux:
+    needs: voir
+    if: needs.voir.outputs.faire == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -35,6 +58,8 @@ jobs:
         if: always()
         with: { name: photo-linux, path: linux.png }
   windows:
+    needs: voir
+    if: needs.voir.outputs.faire == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -56,11 +81,13 @@ jobs:
         if: always()
         with: { name: photo-windows, path: windows.png }
   android:
+    needs: voir
+    if: needs.voir.outputs.faire == 'true'
     runs-on: ubuntu-latest
     env: { CLE: '${{ secrets.ANDROID_CLE }}' } # mot de passe:clé en base64
     steps:
       - name: Pas de sortie sans la clé Android
-        if: inputs.sortir && env.CLE == ''
+        if: needs.voir.outputs.sortir == 'true' && env.CLE == ''
         run: echo "::error::Il manque le secret ANDROID_CLE (Settings > Secrets and variables > Actions)." && exit 1
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -104,8 +131,8 @@ jobs:
         if: env.CLE != ''
         with: { name: android, path: Planner-android.apk, if-no-files-found: error }
   publier:
-    if: inputs.sortir
-    needs: [linux, windows, android]
+    if: needs.voir.outputs.sortir == 'true'
+    needs: [voir, linux, windows, android]
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

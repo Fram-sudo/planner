@@ -161,8 +161,10 @@ cd pc && npm install && npm start # le logiciel PC
 <summary><b>Sortir une version</b></summary>
 
 1. Change `version` dans `package.json` et ajoute la section dans `NOUVEAUTES.md`.
-2. Lance `npm run prepare-appli`, puis envoie sur `main` : la web app se met à jour toute seule.
-3. Sur GitHub, va dans **Actions > Sortie > Run workflow** et coche **Sortir la version**. GitHub fabrique les logiciels, ouvre ceux de Linux et Windows pour vérifier qu'ils démarrent, et met tout dans Releases.
+2. Lance `npm run prepare-appli`, puis envoie sur `main`. La web app se met à jour toute seule.
+3. GitHub voit le nouveau numéro, fabrique les logiciels, ouvre ceux de Linux et Windows pour vérifier qu'ils démarrent, et met tout dans Releases.
+
+Pour un essai sans rien sortir : **Actions > Sortie > Run workflow**, sans cocher la case.
 
 La clé qui signe l'appli Android est dans le secret `ANDROID_CLE` du dépôt. Il ne faut jamais la changer, sinon Android refuse les mises à jour.
 </details>
