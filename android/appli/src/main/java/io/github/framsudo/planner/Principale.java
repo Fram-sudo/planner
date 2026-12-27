@@ -30,16 +30,18 @@ public class Principale extends Activity {
     // l'adresse que Google réserve à cet usage : rien ne part sur le réseau, chaque demande est servie depuis l'APK
     private static final String HOTE = "appassets.androidplatform.net";
     private static final String ORIGINE = "https://" + HOTE + "/";
-    private static final int CHOISIR = 1, ENREGISTRER = 2;
+    private static final int CHOISIR = 1, ENREGISTRER = 2, NOTIFS = 3;
 
     private WebView web;
     private Maj maj;
     private ValueCallback<Uri[]> attendFichier;
     private String aEcrire;
+    private String jour = ""; // la journée à ouvrir quand on touche une notification
 
     @Override
     protected void onCreate(Bundle etat) {
         super.onCreate(etat);
+        if (etat == null) jour = jourDe(getIntent());
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(11, 8, 10));
         FrameLayout cadre = new FrameLayout(this);
@@ -63,6 +65,31 @@ public class Principale extends Activity {
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Fenetre());
         web.loadUrl(ORIGINE);
+    }
+
+    private static String jourDe(Intent i) {
+        String d = i == null ? null : i.getStringExtra(Notifs.JOUR);
+        return d == null ? "" : d;
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String d = jourDe(i);
+        if (d.isEmpty() || web == null) return;
+        jour = d; // la page le prend elle-même si elle n'a pas fini de s'ouvrir
+        web.evaluateJavascript("self.OUVRE_JOUR&&OUVRE_JOUR(" + org.json.JSONObject.quote(d) + ")", null);
+    }
+
+    private void ditNotifs() {
+        boolean ok = Notifs.permis(this);
+        if (web != null) web.evaluateJavascript("self.NOTIF_ETAT&&NOTIF_ETAT(" + ok + ")", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int quoi, String[] p, int[] r) {
+        super.onRequestPermissionsResult(quoi, p, r);
+        if (quoi == NOTIFS) ditNotifs();
     }
 
     private class Client extends WebViewClient {
@@ -119,6 +146,34 @@ public class Principale extends Activity {
     private class Pont {
         @JavascriptInterface
         public String nom() { return Build.MODEL; }
+
+        /** La liste des notifications à venir, préparée par la page. */
+        @JavascriptInterface
+        public void notifs(String liste) { Notifs.garde(Principale.this, liste); }
+
+        @JavascriptInterface
+        public boolean notifOk() { return Notifs.permis(Principale.this); }
+
+        @JavascriptInterface
+        public void notifDemande() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && !Notifs.permis(Principale.this)) requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, NOTIFS);
+                else ditNotifs();
+            });
+        }
+
+        @JavascriptInterface
+        public void notifReglages() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())); } catch (ActivityNotFoundException e) { dit("Réglages introuvables", "Settings not found"); }
+            });
+        }
+
+        @JavascriptInterface
+        public void notifEssai(String titre, String texte) { Notifs.montre(Principale.this, 1, titre, texte, ""); }
+
+        @JavascriptInterface
+        public String jour() { String d = jour; jour = ""; return d; }
 
         @JavascriptInterface
         public void installe() { runOnUiThread(() -> maj.lance()); }

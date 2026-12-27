@@ -1,6 +1,6 @@
 {
   "name": "planner",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "private": true,
   "type": "module",
   "description": "Un planner personnel qui fait pousser un cerisier. Il marche sans internet.",

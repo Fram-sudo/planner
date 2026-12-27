@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32">
+    <group android:translateX="16" android:translateY="16.5">
+        <group android:rotation="0"><path android:fillColor="#ffffff" android:pathData="M0,-2.5 C-3,-4 -7,-7 -5.5,-12.5 C-4.500,-14.500 -2,-15 -1.200,-14.300 L0,-12.500 L1.200,-14.300 C2,-15 4.500,-14.500 5.500,-12.500 C7,-7 3,-4 0,-2.500 Z" /></group>
+        <group android:rotation="72"><path android:fillColor="#ffffff" android:pathData="M0,-2.5 C-3,-4 -7,-7 -5.5,-12.5 C-4.500,-14.500 -2,-15 -1.200,-14.300 L0,-12.500 L1.200,-14.300 C2,-15 4.500,-14.500 5.500,-12.500 C7,-7 3,-4 0,-2.500 Z" /></group>
+        <group android:rotation="144"><path android:fillColor="#ffffff" android:pathData="M0,-2.5 C-3,-4 -7,-7 -5.5,-12.5 C-4.500,-14.500 -2,-15 -1.200,-14.300 L0,-12.500 L1.200,-14.300 C2,-15 4.500,-14.500 5.500,-12.500 C7,-7 3,-4 0,-2.500 Z" /></group>
+        <group android:rotation="216"><path android:fillColor="#ffffff" android:pathData="M0,-2.5 C-3,-4 -7,-7 -5.5,-12.5 C-4.500,-14.500 -2,-15 -1.200,-14.300 L0,-12.500 L1.200,-14.300 C2,-15 4.500,-14.500 5.500,-12.500 C7,-7 3,-4 0,-2.500 Z" /></group>
+        <group android:rotation="288"><path android:fillColor="#ffffff" android:pathData="M0,-2.5 C-3,-4 -7,-7 -5.5,-12.5 C-4.500,-14.500 -2,-15 -1.200,-14.300 L0,-12.500 L1.200,-14.300 C2,-15 4.500,-14.500 5.500,-12.500 C7,-7 3,-4 0,-2.500 Z" /></group>
+    </group>
+</vector>

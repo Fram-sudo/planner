@@ -35,6 +35,7 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 - **Des habitudes et des objectifs**, avec un bilan à la fin de la semaine.
 - **Les jours fériés de ton pays.** Ils suivent ta ville, avec 207 pays et territoires au choix. Tu peux en prendre deux à la fois.
 - **Un accueil à ta façon.** Glisse les blocs où tu veux, cache ceux qui ne te servent pas, et range tes domaines et tes habitudes.
+- **Des notifications sur Android**, le matin des jours chargés et avant tes rendez-vous. Tu choisis lesquelles.
 - **La météo** de ta ville, heure par heure.
 - **En français ou en anglais.**
 

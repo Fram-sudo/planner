@@ -1,7 +1,10 @@
 # Nouveautés
 
-## 1.6.1
+## 1.7.0
 
+- **Notifications sur Android.** Un résumé le matin des jours où tu as quelque chose, à l'heure que tu veux, et un rappel avant l'heure si tu en choisis un. Ça marche même quand le planner est fermé. À activer dans Réglages > Notifications.
+- Tu choisis ce qui te prévient : par domaine, ou évènement par évènement avec « Me prévenir ».
+- Touche une notification, le planner s'ouvre sur la bonne journée.
 - La vue Année affiche les anniversaires et tout ce qui revient chaque année.
 - Les couleurs foncées se voient mieux dans le calendrier.
 

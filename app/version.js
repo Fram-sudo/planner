@@ -1,1 +1,1 @@
-self.PLANNER_VERSION = '1.6.1';
+self.PLANNER_VERSION = '1.7.0';
