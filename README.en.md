@@ -54,7 +54,7 @@ On iPhone, do use the icon: in a plain tab, iOS may erase your data after a few 
 
 ## Update
 
-In the desktop and Android apps: **Settings > About > Check for updates**, then **Install**. Your data stays. On Linux, your password is needed to install. The web app updates itself.
+The desktop and Android apps look for a new version once a day and offer to install it. To check yourself: **Settings > About > Check for updates**, then **Install**. Your data stays. On Linux, your password is needed to install. The web app updates itself.
 
 ## Notifications, on Android
 

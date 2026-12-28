@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.8.0
+
+- **Le planner te prévient quand une mise à jour est sortie.** Il regarde une fois par jour, te montre les nouveautés et te propose de l'installer. Rien ne s'installe sans ton accord.
+- « Plus tard » le repousse au lendemain. Un point rouge reste sur Réglages en attendant.
+
 ## 1.7.3
 
 - Le planner reste rapide même avec des années d'évènements dedans.

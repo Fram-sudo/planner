@@ -108,7 +108,7 @@ Passe bien par l'icône : dans un simple onglet, iOS peut effacer tes données a
 
 ## Mettre à jour
 
-Dans le logiciel et l'appli Android : **Réglages > À propos > Vérifier**, puis **Installer**. Le planner télécharge la nouvelle version, vérifie que c'est le bon fichier et l'installe. Tes données restent. Sous Linux, ton mot de passe est demandé pour installer. La web app se met à jour toute seule.
+Le logiciel et l'appli Android regardent une fois par jour s'il y a du nouveau, et te proposent de l'installer. Pour vérifier toi-même : **Réglages > À propos > Vérifier**, puis **Installer**. Le planner télécharge la nouvelle version, vérifie que c'est le bon fichier et l'installe. Tes données restent. Sous Linux, ton mot de passe est demandé pour installer. La web app se met à jour toute seule.
 
 ## Les notifications, sur Android
 
