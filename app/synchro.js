@@ -87,7 +87,7 @@
   }
   addEventListener('online', () => { recul = 0; bientot(500); }); addEventListener('offline', () => nuage && nuage.type === 'mega' && dit('horsligne'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (attente()) sync(); } else { recul = 0; bientot(200); } }); addEventListener('focus', () => { if (Date.now() - derniere > 8000) bientot(400); });
-  setInterval(() => { if (!document.hidden && etat === 'ajour' && Date.now() - derniere > (nuage.type === 'mega' ? 45000 : 15000)) sync(); }, 5000);
+  setInterval(() => { if (!document.hidden && etat === 'ajour' && Date.now() - derniere > (nuage.type === 'mega' ? self.INACTIF && INACTIF() > 120000 ? 180000 : 45000 : 15000)) sync(); }, 5000); // personne devant : MEGA toutes les 3 minutes, et dès qu'on revient
   if (self.PC) self.PC.dossier.surveille(() => nuage && nuage.type === 'dossier' && bientot(1200));
 
   const relie = n => tour1(async () => { nuage = n; N = NUAGES.ouvre(n); vus = {}; appareils = {}; fait = null; derniere = 0; pb = ''; await ecrit([], { nuage: n, vus, appareils, fait, derniere }); crie(); dit('encours'); });

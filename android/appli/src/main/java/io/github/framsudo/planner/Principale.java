@@ -172,6 +172,10 @@ public class Principale extends Activity {
         @JavascriptInterface
         public void notifEssai(String titre, String texte) { Notifs.montre(Principale.this, 1, titre, texte, ""); }
 
+        /** L'économiseur de batterie du téléphone est allumé. */
+        @JavascriptInterface
+        public boolean eco() { return getSystemService(android.os.PowerManager.class).isPowerSaveMode(); }
+
         @JavascriptInterface
         public String jour() { String d = jour; jour = ""; return d; }
 

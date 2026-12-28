@@ -1,5 +1,11 @@
 # Nouveautés
 
+## 1.9.0
+
+- **Moins de batterie, même rendu.** Le décor reste à 60 images par seconde ou plus quand tu es là, même sur un écran 144 ou 240 Hz. Il ralentit quand tu ne touches à rien, se fige quand personne ne regarde, et repart au premier geste.
+- Hors de l'accueil, plus rien ne tourne en fond. Et la synchro MEGA s'espace quand tu n'es pas devant.
+- Sur PC, Réglages est en bas à gauche, toujours visible, avec la version du planner juste en dessous.
+
 ## 1.8.0
 
 - **Le planner te prévient quand une mise à jour est sortie.** Il regarde une fois par jour, te montre les nouveautés et te propose de l'installer. Rien ne s'installe sans ton accord.

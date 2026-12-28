@@ -41,7 +41,7 @@ if(y<9.5)a=smoothstep(1.,.55,d);else if(y<10.5)a=(1.-abs(p.x))*u.y*.9;else a=smo
     const I = new Uint16Array(MAXI * 6); for (let i = 0; i < MAXI; i++) I.set([0, 1, 2, 0, 2, 3].map(x => x + i * 4), i * 6); IX = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, IX); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
     const z = new Uint8Array(4096); for (let i = 0; i < 4096; i++) z[i] = rnd() * 255; NZ = texture(null, { data: z, rep: 1 }); gl.disable(gl.DEPTH_TEST);
   }
-  try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' }); if (gl) monte(); } catch (e) { console.warn('décor', e); if (gl) { const n = cv.cloneNode(); cv.replaceWith(n); cv = n; } gl = null; }
+  try { gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'default' }); if (gl) monte(); } catch (e) { console.warn('décor', e); if (gl) { const n = cv.cloneNode(); cv.replaceWith(n); cv = n; } gl = null; }
   if (gl) { cv.addEventListener('webglcontextlost', e => { e.preventDefault(); morts = true; S = null; TX = {}; }); cv.addEventListener('webglcontextrestored', () => { morts = false; monte(); if (E) demande(E, true); }); } else ctx2 = cv.getContext('2d');
   // ---- le peintre, à côté si possible
   let S = null, E = null, W = 0, H = 0, K = 1, Kr = 0, Eb = null, born = -99, T = 0, lot = {}, file = [], occupe = false, suite = null, w = null, ici = null, numero = 0, pretOk; const pret = new Promise(r => pretOk = r), api = {};
@@ -78,8 +78,8 @@ if(y<9.5)a=smoothstep(1.,.55,d);else if(y<10.5)a=(1.-abs(p.x))*u.y*.9;else a=smo
   }
   // ---- la qualité s'adapte : si l'écran ne suit plus, on dessine un peu moins fin plutôt que de saccader
   const mes = []; let essai = 0, av = 0; function suis(d) { if (d <= 0 || d > .2) { mes.length = 0; return; } mes.push(d); if (mes.length < 90) return; const s = mes.slice().sort((a, b) => a - b), md = s[45], x = s[72]; mes.length = 0; if (essai === 1) { essai = md < av * .88 ? 0 : 2; if (essai === 2) Kr = Math.min(K, Kr / .8); return; } if (!essai && x > .0195 && Kr > .8) { av = md; Kr = Math.max(.75, Kr * .8); essai = 1; } }
-  function frame(t) {
-    bat = performance.now(); if (file.length) file.shift()(); if (!S || morts) return; const dt = Math.min(.1, Math.max(0, t - lt)); suis(t - lt); lt = t; T = t; const m = E.m, vi = m.v, gu = gust(t) * (.5 + vi * 1.3), v = .25 + vi * 1.2 + gu * 1.6; wd += dt * v; air(t, vi, gu);
+  function frame(t, lent) {
+    bat = performance.now(); if (file.length) file.shift()(); if (!S || morts) return; const dt = Math.min(.1, Math.max(0, t - lt)); if (lent) mes.length = 0; else suis(t - lt); lt = t; T = t; const m = E.m, vi = m.v, gu = gust(t) * (.5 + vi * 1.3), v = .25 + vi * 1.2 + gu * 1.6; wd += dt * v; air(t, vi, gu);
     if (!gl) return simple();
     if (!Kr || Kr > K) Kr = K; const cw = Math.round(W * Kr), ch = Math.round(H * Kr); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     dn1 = (dn1 + dt * (3 + vi * 16) / S.BW) % 1; dn2 = (dn2 + dt * (6 + vi * 26) / S.BW) % 1; ox = (ox + dt * (.16 + vi * .3)) % 64; oy = (oy + dt * (.27 + vi * .5)) % 64;
