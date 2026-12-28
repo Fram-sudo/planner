@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.7.3
+
+- Le planner reste rapide même avec des années d'évènements dedans.
+- Un anniversaire le 29 février s'affiche le 28 les années qui n'ont pas de 29.
+
 ## 1.7.2
 
 - **Un point par évènement sous la date**, à la couleur de son domaine, dans la vue Année et le petit calendrier. Plus il y en a, plus ils sont petits : tu les vois tous et la case garde sa taille.

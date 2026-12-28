@@ -91,10 +91,13 @@ function on(it,d){
   const len=it.end&&it.end>it.date?num(it.end)-num(it.date):0,df=num(d)-num(it.date);
   if(!it.rep)return df<=len;
   const [u,n]=repU(it.rep);
-  if(u==='a')return d.slice(5)===it.date.slice(5)&&(d.slice(0,4)-it.date.slice(0,4))%n===0&&(!it.until||d<=it.until);
+  // né un 29 février : le 28 les autres années
+  if(u==='a')return (d.slice(5)===it.date.slice(5)||it.date.slice(5)==='02-29'&&d.slice(5)==='02-28'&&plus(d,1).slice(5)==='03-01')&&(d.slice(0,4)-it.date.slice(0,4))%n===0&&(!it.until||d<=it.until);
   if(u==='m')return d.slice(8)===it.date.slice(8)&&((d.slice(0,4)-it.date.slice(0,4))*12+(d.slice(5,7)-it.date.slice(5,7)))%n===0&&(!it.until||d<=it.until);
   const st=n*(u==='j'?1:7),r=df%st;return r<=len&&(!it.until||plus(d,-r)<=it.until)}
-const at=d=>list('items').filter(i=>on(i,d)).sort((a,b)=>(a.time||(a.kind==='event'?'0':'99')).localeCompare(b.time||(b.kind==='event'?'0':'99'))||a.title.localeCompare(b.title));
+// rangés par jour, et refait seulement quand quelque chose change : sans ça, dix ans de planner se relisent en entier pour chaque case du calendrier
+let IX=null;const range1=()=>{if(IX)return IX;const j=new Map(),r=[];for(const i of list('items')){if(!i.date)continue;if(i.rep||i.end>i.date)r.push(i);else if(j.has(i.date))j.get(i.date).push(i);else j.set(i.date,[i])}return IX={j,r}};
+const at=d=>[...(range1().j.get(d)||[]),...range1().r].filter(i=>on(i,d)).sort((a,b)=>(a.time||(a.kind==='event'?'0':'99')).localeCompare(b.time||(b.kind==='event'?'0':'99'))||a.title.localeCompare(b.title));
 const isDone=(i,d)=>!!(i.done||{})[i.rep?d:'x'],lateL=()=>{const t=today();return list('items').filter(i=>i.kind==='task'&&i.date&&!i.rep&&(i.end||i.date)<t&&!isDone(i,i.date))};
 // un jour "rempli" = une tâche cochée, une habitude, un moment ou une note
 function active(){const s=new Set(),a=d=>d&&s.add(d);
@@ -105,7 +108,7 @@ function active(){const s=new Set(),a=d=>d&&s.add(d);
 
 function save(k,id,v){
   if(!ready){toast(L("Pas encore prêt, réessaie dans un instant"));return false}
-  if(v===null)delete S[k][id];else S[k][id]=v;
+  IX=null;if(v===null)delete S[k][id];else S[k][id]=v;
   const p=P+k+'/'+id,ref=db.doc(p);
   chain[p]=(chain[p]||Promise.resolve()).then(()=>v===null?ref.delete():ref.set(v)).catch(e=>{console.error(e);toast(e&&e.code==='quota_exceeded'?L("Plus de place, c'est pas enregistré"):L("Ça ne s'est pas enregistré. Vérifie ta connexion et réessaie."))});
   if(k==='prefs')majCat();draw();return true}
@@ -134,7 +137,7 @@ const caser=()=>{const l=list('items').filter(i=>!i.date);return card(L("À case
 const habs=()=>list('habits').sort((a,b)=>(a.o||0)-(b.o||0)),count=(h,s)=>JR.filter((_,n)=>(S.log[plus(s,n)]||{})[h.id]).length;
 const habVide=()=>'<p class="dim">'+L("Rien à suivre pour l'instant. Ajoute ce que tu veux faire plusieurs fois par semaine.")+'</p>';
 // prochaine fois qu'une date tombe, en comptant celles qui reviennent chaque année
-const proch=i=>{const t=today();const [u,n]=i.rep?repU(i.rep):[];if(u!=='a'||i.date>=t)return i.date;let y=+i.date.slice(0,4);while(y+i.date.slice(4)<t)y+=n;return y+i.date.slice(4)};
+const proch=i=>{const t=today();const [u,n]=i.rep?repU(i.rep):[];if(u!=='a'||i.date>=t)return i.date;let y=+i.date.slice(0,4);const j=()=>i.date.slice(4)==='-02-29'&&plus(y+'-02-28',1).slice(5)==='03-01'?y+'-02-28':y+i.date.slice(4);while(j()<t)y+=n;return j()};
 const cds=()=>{const t=today(),l=list('items').filter(i=>i.big&&i.date).map(i=>({...i,date:proch(i)})).filter(i=>i.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);return l.length?card(L("Compte à rebours"),'<div class="cd">'+l.map(i=>'<button '+sty(i.cat)+' data-x="edit" data-id="'+esc(i.id)+'" data-d="'+i.date+'"><b>'+(num(i.date)-num(t)?'J-'+(num(i.date)-num(t)):L("Jour J"))+'</b>'+esc(i.title)+'</button>').join('')+'</div>',soft('newd',L("Date"))):''};
 function weekStat(s){let d=0,n=0;for(let j=0;j<7;j++)for(const i of at(plus(s,j)))if(i.kind==='task'&&(i.rep||i.date===plus(s,j))){n++;if(isDone(i,plus(s,j)))d++}
   const h=habs(),hc=h.reduce((a,x)=>a+Math.min(x.n,count(x,s)),0),hn=h.reduce((a,x)=>a+x.n,0),g=JR.map((_,j)=>plus(s,j)).filter(d=>((S.notes['g-'+d]||{}).text||'').trim());
@@ -415,7 +418,7 @@ const PAGE='<a href="https://github.com/Fram-sudo/planner/releases/latest" targe
     dMaj('<p>'+m+'</p>'+(e==='ajour'?'':'<div class="act"><button class="go" data-x="installe">'+L("Installer")+'</button></div><p class="sm" style="margin-top:8px">'+PAGE+L("Ou télécharge-la toi-même")+'</a></p>'))}};
 self.MAJ_ETAT=ETM;if(self.PC&&PC.maj)PC.maj.suis(ETM);
 async function installe(){flush();await APPLI.pret();ETM('telecharge',0);if(self.Pont)return Pont.installe();const r=await PC.maj.installe();if(r)ETM(r.code,r.detail)}
-async function pose(l){const av=[],lot2=[];for(const [k,v] of l){const [c,id]=k.split('/'),ref=self.APPLI?null:db.doc(P+k);av.push([k,S[c][id]?copieDe(S[c][id]):null]);if(ref){if(v)await ref.set(v);else await ref.delete()}else lot2.push([P+k,v]);if(v)S[c][id]=v;else delete S[c][id]}if(lot2.length)await APPLI.lot(lot2);draw();return av}
+async function pose(l){const av=[],lot2=[];for(const [k,v] of l){const [c,id]=k.split('/'),ref=self.APPLI?null:db.doc(P+k);av.push([k,S[c][id]?copieDe(S[c][id]):null]);if(ref){if(v)await ref.set(v);else await ref.delete()}else lot2.push([P+k,v]);if(v)S[c][id]=v;else delete S[c][id]}IX=null;if(lot2.length)await APPLI.lot(lot2);draw();return av}
 async function reprend(b){if(!lot)return;const l=lot;lot=null;b.disabled=true;b.textContent='...';try{const av=await pose(l);$('dA').close();toast((EN?l.length+' change'+pl(l.length)+' loaded':l.length+' changement'+pl(l.length)+' repris'),()=>pose(av).then(()=>toast(L("Annulé, tout est comme avant"))).catch(()=>toast(L("Ta reprise s'est arrêtée en route. Recommence avec le même fichier."))))}catch(e){console.error(e);$('dA').close();toast(L("Ta reprise s'est arrêtée en route. Recommence avec le même fichier."))}}
 // ---- le menu des trois points
 let MEN=[];
@@ -634,7 +637,7 @@ async function connect(){
   try{db=await APPLI.db()}catch(e){console.error(e);say(L("Ici rien ne peut s'enregistrer."));return}
   const ok=new Set(),K=Object.keys(S);
   for(const k of K)db.collection(P+k).onSnapshot(sn=>{
-    const o={};for(const d of sn.docs){const v=d.data();if(k==='items'&&estObj(v))for(const c of ['time','end','fin','until','rep','lieu','note','al'])if(v[c]!=null&&typeof v[c]!=='string')v[c]=typeof v[c]==='number'&&v[c]?String(v[c]):'';if(k==='items'&&estObj(v))for(const c of ['end','until'])if(v[c]&&!/^\d{4}-\d\d-\d\d$/.test(v[c]))v[c]='';o[d.id]=v}S[k]=o;if(k==='prefs')majCat();if(k==='prefs'&&o.langue&&(o.langue.l==='en')!==EN)setL(o.langue.l==='en');if(k==='prefs'&&o.ciel){R.mA=o.ciel.mA!==false;if(ME[o.ciel.m])R.m=o.ciel.m;R.ville=o.ciel.ville||'Pau'}
+    const o={};for(const d of sn.docs){const v=d.data();if(k==='items'&&estObj(v))for(const c of ['time','end','fin','until','rep','lieu','note','al'])if(v[c]!=null&&typeof v[c]!=='string')v[c]=typeof v[c]==='number'&&v[c]?String(v[c]):'';if(k==='items'&&estObj(v))for(const c of ['end','until'])if(v[c]&&!/^\d{4}-\d\d-\d\d$/.test(v[c]))v[c]='';o[d.id]=v}S[k]=o;IX=null;if(k==='prefs')majCat();if(k==='prefs'&&o.langue&&(o.langue.l==='en')!==EN)setL(o.langue.l==='en');if(k==='prefs'&&o.ciel){R.mA=o.ciel.mA!==false;if(ME[o.ciel.m])R.m=o.ciel.m;R.ville=o.ciel.ville||'Pau'}
     if(!sn.metadata.fromCache){ok.add(k);if(ok.size===K.length&&!ready){ready=true;say('');flush();setTimeout(videV,4000);if(self.Pont&&Pont.jour)OUVRE_JOUR(Pont.jour())}}
     draw();ntEnvoie();
   },e=>{console.error(e);ready=false;say(L("La connexion à tes données a coupé. Recharge la page pour continuer."))})}
