@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.11.0
+
+- **Un nouveau style, inspiré de macOS 27.** Sur PC, la colonne touche le bord de la fenêtre, ses icônes sont en couleur et la barre du haut reste en place. Partout, les reliefs sont plus légers. L'image de l'accueil ne bouge pas.
+- **Le verre se règle**, de clair à teinté, dans Réglages puis Apparence. Chaque appareil garde le sien.
+
 ## 1.10.0
 
 - **Une fleur dès que ta journée a compté.** En plus des choses cochées, des habitudes et des notes : un objectif qui avance, un ajout dans le planner, et un rendez-vous à une heure précise, une fois passé. Toujours une par jour au plus.

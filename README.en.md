@@ -37,6 +37,7 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 - **A home page your way.** Drag the blocks around, hide the ones you don't need, and arrange your areas and habits.
 - **Notifications on Android**, on the morning of busy days and before your appointments. You choose which ones.
 - **The weather** in your city, hour by hour.
+- **Glass like macOS 27**, clearer or more tinted, as you set it.
 - **In French or English.**
 
 ## Install

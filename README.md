@@ -37,6 +37,7 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 - **Un accueil à ta façon.** Glisse les blocs où tu veux, cache ceux qui ne te servent pas, et range tes domaines et tes habitudes.
 - **Des notifications sur Android**, le matin des jours chargés et avant tes rendez-vous. Tu choisis lesquelles.
 - **La météo** de ta ville, heure par heure.
+- **Du verre façon macOS 27**, plus clair ou plus teinté selon ce que tu règles.
 - **En français ou en anglais.**
 
 <div align="center"><img src="docs/vue-semaine.webp" width="440" alt="La vue semaine"> <img src="docs/vue-annee.webp" width="440" alt="La vue année"></div>
