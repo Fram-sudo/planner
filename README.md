@@ -17,7 +17,7 @@ Il marche sans internet et se synchronise dès que tu as du réseau.
 
 ## Le cerisier
 
-Sur la page d'accueil, il y a un cerisier au bord d'un lac. Au 1er janvier, il est nu. Chaque jour où tu coches une tâche ou une habitude, une fleur s'ouvre. En décembre, tu vois ton année d'un coup d'œil.
+Sur la page d'accueil, il y a un cerisier au bord d'un lac. Au 1er janvier, il est nu. Chaque jour où tu avances, une fleur s'ouvre : une tâche ou une habitude cochée, une note, un objectif qui progresse, un ajout, ou un rendez-vous passé. Les anniversaires et les jours fériés ne comptent pas. En décembre, tu vois ton année d'un coup d'œil.
 
 <div align="center"><img src="docs/cerisier.webp" width="760" alt="Le cerisier au coucher du soleil, avec les pétales qui tombent"></div>
 

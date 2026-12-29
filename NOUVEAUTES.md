@@ -1,5 +1,10 @@
 # Nouveautés
 
+## 1.10.0
+
+- **Une fleur dès que ta journée a compté.** En plus des choses cochées, des habitudes et des notes : un objectif qui avance, un ajout dans le planner, et un rendez-vous à une heure précise, une fois passé. Toujours une par jour au plus.
+- **Un type Anniversaire**, avec son gâteau : il revient chaque année, dure toute la journée, et ne donne pas de fleur. Ceux que tu as déjà sont reconnus tout seuls.
+
 ## 1.9.0
 
 - **Moins de batterie, même rendu.** Le décor reste à 60 images par seconde ou plus quand tu es là, même sur un écran 144 ou 240 Hz. Il ralentit quand tu ne touches à rien, se fige quand personne ne regarde, et repart au premier geste.

@@ -17,7 +17,7 @@ It works without internet and syncs as soon as you're back online.
 
 ## The cherry tree
 
-The home page has a cherry tree by a lake. On January 1st it is bare. Each day you tick a task or a habit, a flower opens. By December you can see your whole year at a glance.
+The home page has a cherry tree by a lake. On January 1st it is bare. Each day you move forward, a flower opens: a task or habit ticked, a note, progress on a goal, something added, or a past appointment. Birthdays and public holidays don't count. By December you can see your whole year at a glance.
 
 <div align="center"><img src="docs/cerisier.webp" width="760" alt="The cherry tree at sunset, petals falling"></div>
 
