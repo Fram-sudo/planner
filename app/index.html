@@ -260,7 +260,8 @@ dialog #toast{z-index:20}@media(max-width:759px){dialog:has(.fin) #toast{bottom:
 <label>Quoi<input id="iT" required maxlength="500" autocomplete="off" placeholder="Dentiste mardi 14h30"></label><div id="iP"></div>
 <div class="r2"><label id="lK">Type<select id="iK"><option value="task">Tâche</option><option value="event">Rdv</option></select></label><label>Domaine<select id="iC"></select></label></div>
 <div class="r2"><label>Date<input id="iD" type="date" max="2099-12-31"></label><label>Lieu<input id="iL" maxlength="120" autocomplete="off"></label></div>
-<label class="cb jo" id="lJ" hidden>Toute la journée<input id="iJ" class="tg2" type="checkbox"></label><div class="r2" id="lH"><label>De<input id="iH" type="time"></label><label>À<input id="iF" type="time"></label></div>
+<label class="cb jo" id="lJ" hidden>Toute la journée<input id="iJ" class="tg2" type="checkbox"></label><div class="r2" id="lH"><label>De<input id="iH" type="time"></label><label id="lF">À<input id="iF" type="time"></label></div>
+<label class="cb jo" id="lQ" hidden><span>C'est une heure limite</span><input id="iQ" class="tg2" type="checkbox"></label>
 <label class="cb jo" id="lN">Me prévenir<input id="iV" class="tg2" type="checkbox"></label>
 <label id="lNo">Note<textarea id="iN" maxlength="5000" rows="1" placeholder="Une adresse, un code, une liste..."></textarea></label>
 <details id="iX"><summary>Répétition, durée, rappel</summary><div>
@@ -303,10 +304,12 @@ html{--t:.45}html:root{--g:linear-gradient(#ffffff24,#ffffff08),color-mix(in srg
 .tys{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:4px}.tys::-webkit-scrollbar{display:none}.tys button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;font-size:14px;background:#ffffff14;color:#e3d5d9;box-shadow:inset 0 0 0 .5px #ffffff26}.tys button[aria-pressed=true]{background:#fff;color:#1a0c10;font-weight:500}
 .lg{font-size:14px;line-height:1.4;color:var(--dim);margin:6px 4px 0;overflow-wrap:anywhere}.lg b{color:var(--ink);font-weight:500;margin-right:4px}#iP{margin:-4px 0 12px}
 .sq #pv{padding:8px 6px 0;min-height:0;margin:0 0 12px}.sq #pv:empty{padding:0;margin:0 0 12px}@media(min-width:1000px){.sq #pv{margin:0}}
-#fI.spe>.r2:not(:has(#lK)),#fI.spe>#lH,#fI.spe>#lJ,#fI.spe>#lN,#fI.spe>#lNo,#fI.spe>#iX{display:none}.r2:has(>#lK[hidden]){grid-template-columns:1fr}
+#fI.spe>.r2:not(:has(#lK)),#fI.spe>#lH,#fI.spe>#lQ,#fI.spe>#lJ,#fI.spe>#lN,#fI.spe>#lNo,#fI.spe>#iX{display:none}.r2:has(>#lK[hidden]),.r2:has(>#lF[hidden]){grid-template-columns:1fr}
 #iN{min-height:48px;max-height:180px;field-sizing:content}
+/* une heure limite dépassée */
+.it.rate .t small{color:#ff8a98}
 /* la note d'une chose */
-.tx .t{text-align:left;width:100%;padding:8px 0 4px;min-height:0;justify-self:stretch}#hT2{outline:none}.tx{flex:1;min-width:0;display:grid;gap:2px}.nb{display:flex;align-items:center;gap:7px;min-height:32px;max-width:100%;justify-self:start;margin:0 0 6px;padding:0 11px 0 9px;border-radius:10px;background:#ffffff12;box-shadow:inset 0 0 0 .5px #ffffff1f;font-size:13px;color:#e3d5d9;text-align:left}.nb svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nb b{font-weight:500;color:var(--ink)}.nb.ok{opacity:.6}@media(pointer:coarse){.nb{min-height:36px}}
+.tx .t{text-align:left;width:100%;padding:8px 0 4px;min-height:0;justify-self:stretch}dialog h2{outline:none}.tx{flex:1;min-width:0;display:grid;gap:2px}.nb{display:flex;align-items:center;gap:7px;min-height:32px;max-width:100%;justify-self:start;margin:0 0 6px;padding:0 11px 0 9px;border-radius:10px;background:#ffffff12;box-shadow:inset 0 0 0 .5px #ffffff1f;font-size:13px;color:#e3d5d9;text-align:left}.nb svg{flex:none;width:16px;height:16px;fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nb b{font-weight:500;color:var(--ink)}.nb.ok{opacity:.6}@media(pointer:coarse){.nb{min-height:36px}}
 #nS{margin:-6px 0 12px}#dT .rd{min-height:0;padding-bottom:16px}#dT .tb{margin-bottom:10px}#nE{width:100%;min-height:min(38vh,260px);margin-bottom:14px}
 /* finitions */
 .hd>.soft,.hd>.go{flex:none}.hd>h2{min-width:0;overflow-wrap:anywhere}.hx{display:inline-flex;align-items:center;gap:2px;flex:none;white-space:nowrap}

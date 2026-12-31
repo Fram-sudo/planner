@@ -23,7 +23,7 @@
   function lis(txt, o) {
     const r = { title: '' }, t = o.t, cut = []; let lo = flat(txt), forc = '';
     const eat = (re, f) => { const m = re.exec(lo); if (!m || f && f(m) === false) return false; cut.push([m.index, m.index + m[0].length]); lo = lo.slice(0, m.index) + ' '.repeat(m[0].length) + lo.slice(m.index + m[0].length); return true };
-    const E = '(?=$|[\\s,.;:!?)])', B = '(?:^|[\\s,(])', R = (s, e = E) => new RegExp(B + s + e), LIM = "(?:(?:(avant|pour|d'ici(?: a)?|by|before|due(?: on)?|for)\\s+)?(?:le\\s+|la\\s+|on\\s+|the\\s+)?)", lim = x => { if (x) r.lim = true };
+    const E = '(?=$|[\\s,.;:!?)])', B = '(?:^|[\\s,(])', R = (s, e = E) => new RegExp(B + s + e), LIM = "(?:(?:(avant|pour|d'ici(?: a)?|jusqu'au|jusqu'a|by|before|until|till|due(?: on)?|for)\\s+)?(?:le\\s+|la\\s+|on\\s+|the\\s+)?)", lim = x => { if (x) { r.lim = true; r.jus = /^(jusqu|until|till)/.test(x) } };
     const nxt = j => { const d = (jn(j) - dow(t) + 7) % 7; return plus(t, d || 7) };
     // jour + mois, l'année devinée : la prochaine fois que ça tombe
     const dat = (j, m, y) => { j = p2(j); m = p2(m); if (y && y.length === 2) y = '20' + y; if (y) { const d = y + '-' + m + '-' + j; return vraie(d) ? d : '' } for (let a = +t.slice(0, 4), n = 0; n < 5; n++, a++) { const d = a + '-' + m + '-' + j; if (d >= t && vraie(d)) return d } return '' };
@@ -47,6 +47,10 @@
     eat(R('(?:(?:pendant\\s+)?toute la journee|(?:la\\s+)?journee entiere|all[ -]day)'), () => { r.jour = true });
     const ap = (h, n, x) => p2(h % 12 + (x === 'pm' ? 12 : 0)) + ':' + (n || '00'), H = '([01]?\\d|2[0-3])', MI = '([0-5]\\d)', fin = f => { if (f > r.time) r.fin = f };
     if (!r.jour) {
+      // une heure limite : "jusqu'à 23h", "avant midi", "d'ici 18h", "by 6pm". Mais "14h jusqu'à 18h" reste une plage, et "14h pour 2h" une durée
+      eat(R("d'ici\\s+(\\d{1,3})\\s?(min(?:utes?)?|h(?:eures?)?)"), m => { const h = m[2][0] === 'h'; if (h && +m[1] > 4) return false; const z = +o.h.slice(0, 2) * 60 + +o.h.slice(3) + m[1] * (h ? 60 : 1), q = z % 1440; r.time = p2(Math.floor(q / 60)) + ':' + p2(q % 60); r.date = plus(t, Math.floor(z / 1440)); r.jq = true });
+      if (!r.time) eat(R("(jusqu'a|avant|d'ici|pour|by|before|until|till|for)(?=\\s+(?:([01]?\\d|2[0-3])\\s?(?:h|:[0-5]\\d|am|pm)|(?:midi|minuit|noon|midnight)(?=\\s|$)))", ''), m => { const av = lo.slice(0, m.index), H0 = /(?:\d\s?h(?:eures?)?\s?(?:[0-5]\d)?|:\d\d|\d\s?[ap]m|midi|noon)\s*$/; if (H0.test(av)) return false; if (/^(pour|for)$/.test(m[1]) && (!verb || m[2] && +m[2] < 5 && !/^\s*\d+\s?pm/.test(lo.slice(m.index + m[0].length)) || /\d\s?h|\d:\d\d/.test(av))) return false; r.jq = true });
+      if (r.jq && !r.time) eat(R('(?:minuit|midnight)'), () => { r.time = '23:59' });
       eat(R('(?:(?:at|from|between)\\s+)?(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s?(am|pm)(?:\\s?(?:-|to|until|and)\\s?(1[0-2]|0?[1-9])(?::([0-5]\\d))?\\s?(am|pm))?'), m => { r.time = ap(m[1], m[2], m[3]); if (m[4]) fin(ap(m[4], m[5], m[6])) });
       if (!r.time) eat(R('(?:(?:de|entre|from|between)\\s+)?' + H + '\\s?-\\s?' + H + '\\s?h' + MI + '?'), m => { r.time = p2(m[1]) + ':00'; fin(p2(m[2]) + ':' + (m[3] || '00')); if (!r.fin) { r.time = ''; return false } });
       if (!r.time) eat(R("(?:(?:de|a|vers|entre|des|at|from|between|around)\\s+)?" + H + "\\s?(?:h(?:eures?)?|:)\\s?" + MI + "?(?:(?:\\s?-\\s?" + H + "(?:\\s?[h:]\\s?" + MI + "?)?)|\\s?(?:a|et|to|until|and|jusqu'a)\\s?" + H + "\\s?(?:h(?:eures?)?|:)\\s?" + MI + "?)?"), m => { r.time = p2(m[1]) + ':' + (m[2] || '00'); const a = m[3] ?? m[5]; if (a) fin(p2(a) + ':' + (m[4] || m[6] || '00')) });
@@ -84,15 +88,15 @@
     if (!r.date) eat(R(LIM + '(' + MN + ')\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?'), m => { const d = dat(m[3], mn(m[2]), m[4]); if (!d) return false; r.date = d; lim(m[1]) });
     if (!r.date) eat(R(LIM + J1 + '\\s+(' + MN + ')' + AN), m => { const d = dat(m[2], mn(m[3]), m[4]); if (!d) return false; r.date = d; lim(m[1]) });
     if (!r.date) eat(R(LIM + J1 + '/(\\d{1,2})(?:/((?:19|20)?\\d\\d))?'), m => { const y = m[4], d = dat(m[2], m[3], y); if (!d || +m[3] > 12) return false; r.date = d; lim(m[1]) });
-    const ACC = "(avant|pour|d'ici|des|by|before|for|due)";
-    if (!r.date) eat(R('(?:' + ACC + "\\s+)?(apres-demain|aujourd'hui|demain|ce soir|ce matin|cet apres-midi|cet aprem|this (?:morning|afternoon|evening)|today|tomorrow|tonight)"), m => { r.date = plus(t, { 'apres-demain': 2, demain: 1, tomorrow: 1 }[m[2]] || 0); if (m[1] && m[1] !== 'des') r.lim = true; mom(m[2] === 'tonight' ? 'night' : (/(matin|apres-midi|aprem|soir|morning|afternoon|evening)$/.exec(/^apres/.test(m[2]) ? '' : m[2]) || [])[1]) }) && moment();
+    const ACC = "(avant|pour|d'ici|jusqu'au|jusqu'a|des|by|before|until|till|for|due)";
+    if (!r.date) eat(R('(?:' + ACC + "\\s+)?(apres-demain|aujourd'hui|demain|ce soir|ce matin|cet apres-midi|cet aprem|this (?:morning|afternoon|evening)|today|tomorrow|tonight)"), m => { r.date = plus(t, { 'apres-demain': 2, demain: 1, tomorrow: 1 }[m[2]] || 0); if (m[1] !== 'des') lim(m[1]); mom(m[2] === 'tonight' ? 'night' : (/(matin|apres-midi|aprem|soir|morning|afternoon|evening)$/.exec(/^apres/.test(m[2]) ? '' : m[2]) || [])[1]) }) && moment();
     if (!r.date) eat(R('(?:dans|in)\\s+(' + NB + ')\\s+(jours?|semaines?|mois|ans?|days?|weeks?|months?|years?)'), m => { const n = nb(m[1]), u = m[2]; r.date = /^j|^d/.test(u) ? plus(t, n) : /^s|^w/.test(u) ? plus(t, 7 * n) : moisPlus(t, /^m/.test(u) ? n : 12 * n) });
-    if (!r.date) eat(R("(?:" + ACC + "\\s+)?(?:le\\s+|on\\s+|next\\s+|this\\s+|ce\\s+)?(" + JN + ')(?:\\s+(prochain|en huit|en quinze|(?:de )?la semaine prochaine|next week))?'), m => { r.date = nxt(m[2]); if (/huit|semaine|next week/.test(m[3] || '')) { const l = plus(t, 7 - dow(t)); r.date = /huit/.test(m[3]) ? plus(r.date, 7) : plus(l, jn(m[2])) } if (/quinze/.test(m[3] || '')) r.date = plus(r.date, 14); if (m[1] && m[1] !== 'des') r.lim = true }) && moment();
-    if (!r.date) eat(R('(?:' + ACC + '\\s+)?(?:ce |le |this |the )week-?end' + '(\\s+prochain)?'), m => { const s = dow(t) > 5 ? t : plus(t, 5 - dow(t)); r.date = plus(s, m[2] ? 7 : 0); if (dow(r.date) === 5) r.we = plus(r.date, 1); if (m[1]) r.lim = true });
-    if (!r.date) eat(R('(?:(?:' + ACC + '|a|vers)\\s+)?(?:la\\s+)?(?:semaine prochaine|next week)'), m => { r.date = plus(t, 7 - dow(t)); if (m[1]) r.lim = true });
-    if (!r.date) eat(R('(?:(?:' + ACC + '|a)\\s+)?(?:la\\s+|the\\s+)?(?:fin (?:du|de) mois|end of (?:the )?month)'), m => { r.date = t.slice(0, 8) + p2(finMois(t)); if (m[1]) r.lim = true });
-    if (!r.date) eat(R('(?:' + ACC + '\\s+)?(?:le\\s+)?(?:mois prochain|next month)'), m => { r.date = moisPlus(t, 1).slice(0, 8) + '01'; if (m[1]) r.lim = true });
-    if (!r.date) eat(R("(?:(avant|pour|d'ici)\\s+)?le\\s+(\\d{1,2})(?:er)?(?!\\s+(?:" + MN + '))'), m => { const j = +m[2]; if (j < 1 || j > 31) return false; let ym = t.slice(0, 7); for (let n = 0; n < 12; n++) { const d = ym + '-' + p2(j); if (vraie(d) && d >= t) { r.date = d; if (m[1]) r.lim = true; return } ym = moisPlus(ym + '-01', 1).slice(0, 7) } return false });
+    if (!r.date) eat(R("(?:" + ACC + "\\s+)?(?:le\\s+|on\\s+|next\\s+|this\\s+|ce\\s+)?(" + JN + ')(?:\\s+(prochain|en huit|en quinze|(?:de )?la semaine prochaine|next week))?'), m => { r.date = nxt(m[2]); if (/huit|semaine|next week/.test(m[3] || '')) { const l = plus(t, 7 - dow(t)); r.date = /huit/.test(m[3]) ? plus(r.date, 7) : plus(l, jn(m[2])) } if (/quinze/.test(m[3] || '')) r.date = plus(r.date, 14); if (m[1] !== 'des') lim(m[1]) }) && moment();
+    if (!r.date) eat(R('(?:' + ACC + '\\s+)?(?:ce |le |this |the )week-?end' + '(\\s+prochain)?'), m => { const s = dow(t) > 5 ? t : plus(t, 5 - dow(t)); r.date = plus(s, m[2] ? 7 : 0); if (dow(r.date) === 5) r.we = plus(r.date, 1); lim(m[1]) });
+    if (!r.date) eat(R('(?:(?:' + ACC + '|a|vers)\\s+)?(?:la\\s+)?(?:semaine prochaine|next week)'), m => { r.date = plus(t, 7 - dow(t)); lim(m[1]) });
+    if (!r.date) eat(R('(?:(?:' + ACC + '|a)\\s+)?(?:la\\s+|the\\s+)?(?:fin (?:du|de) mois|end of (?:the )?month)'), m => { r.date = t.slice(0, 8) + p2(finMois(t)); lim(m[1]) });
+    if (!r.date) eat(R('(?:' + ACC + '\\s+)?(?:le\\s+)?(?:mois prochain|next month)'), m => { r.date = moisPlus(t, 1).slice(0, 8) + '01'; lim(m[1]) });
+    if (!r.date) eat(R("(?:(?:(avant|pour|d'ici)\\s+)?le|(jusqu'au))\\s+(\\d{1,2})(?:er)?(?!\\s+(?:" + MN + '))'), m => { m[1] = m[1] || m[2]; const j = +m[3]; if (j < 1 || j > 31) return false; let ym = t.slice(0, 7); for (let n = 0; n < 12; n++) { const d = ym + '-' + p2(j); if (vraie(d) && d >= t) { r.date = d; lim(m[1]); return } ym = moisPlus(ym + '-01', 1).slice(0, 7) } return false });
     if (r.rep && !r.date && r.rep !== 'j1' && !r.rep.startsWith('j')) r.date = r.rep === 'week2' || r.rep[0] === 's' || r.rep === 'week' ? undefined : r.date;
     if (r.date && r.date < o.min) r.date = dat(r.date.slice(8), r.date.slice(5, 7));
     for (const k of ['date', 'end', 'until', 'we']) if (r[k] && o.min) r[k] = r[k] < o.min ? o.min : r[k] > o.max ? o.max : r[k];
@@ -102,17 +106,20 @@
     if (co && !/https?$/i.test(co[1])) { reste = co[1]; const n = propre(co[2], false); if (n) { const l = n.split(/\s*[,;\n]\s*|\s+(?:et|and)\s+(?=[^\s]+(?:\s[^\s]+)?$)/).filter(Boolean); r.note = l.length > 2 || l.length === 2 && /\b(courses?|liste|acheter|prendre|valise|sac|ingredients?|shopping|groceries|buy|pack|list)\b/.test(flat(reste)) ? l.map(x => '[ ] ' + x[0].toUpperCase() + x.slice(1)).join('\n') : n[0].toUpperCase() + n.slice(1) } }
     const mots = flat(reste).trim(), all = flat(txt), anniv = /\b(?:birthday|anniv|anniversaires?)\b/.test(all) && !r.time && !verb, q = /\b(\d{1,5})\s+([a-zà-ÿ'-]{3,})/i.exec(reste);
     // ce que c'est
+    const jusq = r.jus && !r.time && !verb && !TAC.test(mots) && RDV.test(mots) && r.date > t;
     const connu = o.connu && o.connu(propre(reste, true)) || {};
     const perso = (o.types || []).find(([k, n]) => !['task', 'event', 'anniv'].includes(k) && n.length > 2 && new RegExp('(?:^|[^a-z0-9])' + flat(n).replace(/[^a-z0-9 ]/g, '.') + 's?(?:$|[^a-z0-9])').test(mots));
     let k = forc; const sur = !!(forc || dem);
     if (!k && an && (q || verb) && !r.date) k = 'goal';
+    if (!k && r.jq && !r.fin) k = 'task';
+    if (!k && jusq) { k = 'event'; r.end = r.date; r.date = t }
     if (!k && r.rep === 'j1' && !r.time) k = 'habit';
     if (!k && anniv && !r.lim) k = 'anniv';
     if (!k && perso) k = perso[0];
     if (!k && connu.ty && !dem) k = connu.ty;
     if (!k) k = dem || r.lim ? (r.fin ? 'event' : 'task') : r.time ? ((verb || TAC.test(mots)) && !r.fin ? 'task' : 'event') : r.jour || r.end ? 'event' : verb ? 'task' : !TAC.test(mots) && RDV.test(mots) ? 'event' : VR.test(mots) && r.date ? 'event' : 'task';
     if (!sur && k === 'task' && !r.date && !r.time && !r.rep && !verb && (txt.length > 110 || /\n/.test(txt.trim()))) k = 'note';
-    r.kind = k;
+    r.kind = k; if (r.lim && r.time) r.jq = true; if (!r.time || r.fin || k === 'event' || k === 'anniv') delete r.jq;
     if (k === 'note') { r.title = r.note = maj1(txt.trim()); r.hit = true; delete r.date; delete r.time; delete r.fin; return finit(r, o, all) }
     if (k === 'habit') { r.n = r.n || (r.rep === 'j1' ? 7 : r.rep === 'week' ? 1 : r.rep === 'j2' ? 4 : 3); r.title = propre(reste, true); r.hit = true; delete r.rep; delete r.date; return finit(r, o, all) }
     if (k === 'goal') { r.max = q ? Math.max(1, +q[1]) : 1; r.unit = q && q[1] > 1 ? q[2].slice(0, 20) : ''; r.gd = r.date || (an ? an + '-12-31' : ''); r.title = propre(reste, true); r.hit = true; delete r.date; return finit(r, o, all) }
@@ -136,7 +143,7 @@
       for (const c in C) { const w = flat(C[c].n).split(/[^a-z0-9]+/).filter(x => x.length > 3 && !['apres', 'after', 'projets', 'perso', 'personal'].includes(x)); if (w.some(x => new RegExp('\\b' + x + '\\b').test(all))) { r.cat = c; break } }
       if (!r.cat) for (const c in DOM) if (C[c] && DOM[c].test(all)) { r.cat = c; break } }
     r.title = r.title.split('\n')[0]; if (r.title.length > 160) r.title = r.title.slice(0, 159).replace(/\s+\S*$/, '') + '…';
-    for (const k of ['lim', 'sans', 'tag']) delete r[k]; r.cat = r.cat || ''; return r }
+    for (const k of ['lim', 'jus', 'sans', 'tag']) delete r[k]; r.cat = r.cat || ''; return r }
 
   globalThis.PHRASES = { lis, flat, verbe };
 })();

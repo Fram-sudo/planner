@@ -4,6 +4,7 @@
 
 - **Écris, il trie.** Tâche, rdv, habitude, objectif, note ou anniversaire : le planner reconnaît ce que tu écris et te le montre avant de valider. S'il se trompe, touche le bon type et il s'en souvient.
 - **Il comprend plus de phrases** : "du 12 au 25 juillet", "3 fois par semaine", "avant vendredi", "le 5 de chaque mois", "demain matin", "pendant 1h30".
+- **Une heure limite.** "Rendre le rapport jusqu'à 23h" veut dire que tu as jusqu'à 23h pour le faire. Une fois l'heure passée, elle passe en rouge.
 - **Une note sur chaque chose.** Écris-la après deux-points, "Courses : lait, pâtes, œufs" devient une liste à cocher. Elle se voit et s'ouvre directement sous le titre.
 - **Semaine plus lisible** : les rdv courts tiennent sur une ligne, et ceux d'avant 7h sont à leur vraie heure.
 - **Corrigé** : une répétition mensuelle le 31 sautait les mois plus courts, et les boutons Case et Liste des notes en anglais.
