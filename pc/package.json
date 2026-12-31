@@ -1,7 +1,7 @@
 {
   "name": "planner",
   "productName": "Planner",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
   "description": "Un planner personnel qui fait pousser un cerisier. Il marche sans internet.",
   "author": "Framana <262650571+Fram-sudo@users.noreply.github.com>",

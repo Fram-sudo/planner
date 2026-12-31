@@ -1,5 +1,13 @@
 # Nouveautés
 
+## 1.12.0
+
+- **Écris, il trie.** Tâche, rdv, habitude, objectif, note ou anniversaire : le planner reconnaît ce que tu écris et te le montre avant de valider. S'il se trompe, touche le bon type et il s'en souvient.
+- **Il comprend plus de phrases** : "du 12 au 25 juillet", "3 fois par semaine", "avant vendredi", "le 5 de chaque mois", "demain matin", "pendant 1h30".
+- **Une note sur chaque chose.** Écris-la après deux-points, "Courses : lait, pâtes, œufs" devient une liste à cocher. Elle se voit et s'ouvre directement sous le titre.
+- **Semaine plus lisible** : les rdv courts tiennent sur une ligne, et ceux d'avant 7h sont à leur vraie heure.
+- **Corrigé** : une répétition mensuelle le 31 sautait les mois plus courts, et les boutons Case et Liste des notes en anglais.
+
 ## 1.11.0
 
 - **Un nouveau style, inspiré de macOS 27.** Sur PC, la colonne touche le bord de la fenêtre, ses icônes sont en couleur et la barre du haut reste en place. Partout, les reliefs sont plus légers. L'image de l'accueil ne bouge pas.

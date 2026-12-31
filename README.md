@@ -27,7 +27,8 @@ Le décor suit la vraie vie : le soleil se couche à l'heure de ta ville, la plu
 
 ## Au quotidien
 
-- **Écris comme tu parles.** « Dentiste mardi 14h30 » et le rendez-vous se range tout seul au bon endroit.
+- **Écris comme tu parles.** « Dentiste mardi 14h30 », « Lire 3 fois par semaine », « Courses : lait, pâtes, œufs » : le planner reconnaît une tâche, un rendez-vous, une habitude, un objectif ou une note, et range tout seul. S'il se trompe, corrige-le d'un doigt, il s'en souvient.
+- **Une note sur chaque chose**, avec une liste à cocher si tu veux.
 - **Semaine, mois, année.** Glisse un rendez-vous pour le déplacer.
 - **Des notes** avec des cases à cocher, du gras et des titres.
 - **Des menus à toi.** Types, domaines, répétitions, rappels : ajoute les tiens, enlève les autres, avec la couleur et l'icône que tu veux.
@@ -164,7 +165,7 @@ cd pc && npm install && npm start # le logiciel PC
 
 | Dossier | Dedans |
 |:--|:--|
-| `app/` | L'appli, la même partout. `moteur.js` fusionne, `nuages.js` parle à MEGA et aux dossiers, `peintre.js` prépare le décor, `scene.js` l'anime |
+| `app/` | L'appli, la même partout. `moteur.js` fusionne, `phrases.js` comprend ce que tu écris, `nuages.js` parle à MEGA et aux dossiers, `peintre.js` prépare le décor, `scene.js` l'anime |
 | `pc/` | Le logiciel Linux et Windows (Electron) |
 | `android/` | L'appli Android |
 | `outils/` | La version, les jours fériés et les images du README. `outils/dessin/` fait pousser l'arbre et sculpte la lanterne |

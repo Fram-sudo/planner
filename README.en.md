@@ -27,7 +27,8 @@ The scene follows real life: the sun sets at your city's time, it rains when it 
 
 ## Day to day
 
-- **Write the way you talk.** The quick-add line understands French phrases such as "Dentiste mardi 14h30".
+- **Write the way you talk.** "Dentist Tuesday 14:30", "Read 3 times a week", "Shopping: milk, pasta, eggs": the planner tells a task, an event, a habit, a goal or a note apart, in French or English, and files it. If it gets one wrong, fix it with a tap and it remembers.
+- **A note on anything**, with a checklist if you like.
 - **Week, month, year.** Drag an event to move it.
 - **Notes** with checkboxes, bold and headings.
 - **Your own menus.** Types, areas, repeats, reminders: add yours, remove the others, with any colour and icon you like.
